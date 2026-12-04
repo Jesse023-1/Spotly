@@ -9,23 +9,7 @@ namespace Spotly.Controllers
     [ApiController]
     public class BookingController : Controller
     {
-        //Sample
-        private static List<Booking> booking = new List<Booking>
-        {
-            new Booking{ 
-                BookingId = 1, 
-                StudentId = 1, 
-                ClassroomId = 1, 
-                Equipment = null, 
-                BookedDate = new DateTime(2026, 12, 4, 14, 30, 0)},
-            new Booking{
-                BookingId = 2,
-                StudentId = 2,
-                ClassroomId = 1,
-                Equipment = "Projector",
-                BookedDate = new DateTime(2026, 12, 5, 10, 0, 0)
-            }
-        };
+       
 
         // GET: api/<BookingController>
         [HttpGet]
