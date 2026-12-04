@@ -1,0 +1,26 @@
+# Usage (repo root):  docker compose up --build   then open http://localhost:8080
+services:
+  db:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: spotly-db
+    environment:
+      - ACCEPT_EULA=Y
+      - MSSQL_SA_PASSWORD=Spotly_Dev_2026!   # local dev only, never use this on Azure
+    ports:
+      - "1433:1433"
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: spotly-web
+    depends_on:
+      - db
+    restart: on-failure   # SQL takes ~15 s to start; web retries until it can migrate
+    ports:
+      - "8080:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_HTTP_PORTS=8080
+      # Overrides appsettings.json (double underscore = nested key)
+      - ConnectionStrings__BookingDB=Server=db,1433;Database=BookingDB;User Id=sa;Password=Spotly_Dev_2026!;TrustServerCertificate=True

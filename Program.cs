@@ -11,6 +11,7 @@ builder.Services.AddControllersWithViews();
 builder.Services.AddDbContext<BookingContext>(options => options.UseSqlServer(builder.Configuration.GetConnectionString("BookingDB")));
 
 builder.Services.AddOpenApi();
+builder.Services.AddApplicationInsightsTelemetry();
 
 var app = builder.Build();
 
