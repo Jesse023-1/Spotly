@@ -17,6 +17,8 @@ namespace Spotly.Controllers
         }
 
         [HttpGet]
+
+        [HttpGet]
         public IActionResult Bookings()
         {
             var bookings = _context.Bookings.ToList();
