@@ -30,129 +30,307 @@ namespace Spotly.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("BookingId"));
 
-                    b.Property<DateTime>("BookedDate")
+                    b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("ClassroomId")
+                    b.Property<DateTime>("End")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("ResourceId")
                         .HasColumnType("int");
 
-                    b.Property<string>("Equipment")
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<DateTime>("Start")
+                        .HasColumnType("datetime2");
 
-                    b.Property<int>("StudentId")
-                        .HasColumnType("int");
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
 
                     b.HasKey("BookingId");
 
-                    b.HasIndex("ClassroomId");
+                    b.HasIndex("ResourceId", "Start", "End");
 
-                    b.HasIndex("StudentId");
-
-                    b.ToTable("Bookings");
+                    b.ToTable("Bookings", t =>
+                        {
+                            t.HasCheckConstraint("CK_Booking_EndAfterStart", "[End] > [Start]");
+                        });
 
                     b.HasData(
                         new
                         {
                             BookingId = 1,
-                            BookedDate = new DateTime(2026, 12, 4, 14, 30, 0, 0, DateTimeKind.Unspecified),
-                            ClassroomId = 1,
-                            StudentId = 1
+                            CreatedAt = new DateTime(2026, 12, 1, 9, 0, 0, 0, DateTimeKind.Unspecified),
+                            End = new DateTime(2026, 12, 7, 11, 0, 0, 0, DateTimeKind.Unspecified),
+                            ResourceId = 1,
+                            Start = new DateTime(2026, 12, 7, 9, 0, 0, 0, DateTimeKind.Unspecified),
+                            Status = "Approved",
+                            UserId = "member-1"
+                        },
+                        new
+                        {
+                            BookingId = 2,
+                            CreatedAt = new DateTime(2026, 12, 1, 9, 0, 0, 0, DateTimeKind.Unspecified),
+                            End = new DateTime(2026, 12, 7, 15, 0, 0, 0, DateTimeKind.Unspecified),
+                            ResourceId = 1,
+                            Start = new DateTime(2026, 12, 7, 13, 0, 0, 0, DateTimeKind.Unspecified),
+                            Status = "Pending",
+                            UserId = "member-2"
+                        },
+                        new
+                        {
+                            BookingId = 3,
+                            CreatedAt = new DateTime(2026, 12, 1, 9, 0, 0, 0, DateTimeKind.Unspecified),
+                            End = new DateTime(2026, 12, 8, 12, 0, 0, 0, DateTimeKind.Unspecified),
+                            ResourceId = 3,
+                            Start = new DateTime(2026, 12, 8, 10, 0, 0, 0, DateTimeKind.Unspecified),
+                            Status = "Approved",
+                            UserId = "member-1"
+                        },
+                        new
+                        {
+                            BookingId = 4,
+                            CreatedAt = new DateTime(2026, 12, 1, 9, 0, 0, 0, DateTimeKind.Unspecified),
+                            End = new DateTime(2026, 12, 8, 16, 0, 0, 0, DateTimeKind.Unspecified),
+                            ResourceId = 7,
+                            Start = new DateTime(2026, 12, 8, 14, 0, 0, 0, DateTimeKind.Unspecified),
+                            Status = "Pending",
+                            UserId = "member-3"
+                        },
+                        new
+                        {
+                            BookingId = 5,
+                            CreatedAt = new DateTime(2026, 12, 1, 9, 0, 0, 0, DateTimeKind.Unspecified),
+                            End = new DateTime(2026, 12, 9, 12, 0, 0, 0, DateTimeKind.Unspecified),
+                            ResourceId = 5,
+                            Start = new DateTime(2026, 12, 9, 9, 0, 0, 0, DateTimeKind.Unspecified),
+                            Status = "Approved",
+                            UserId = "member-2"
+                        },
+                        new
+                        {
+                            BookingId = 6,
+                            CreatedAt = new DateTime(2026, 12, 1, 9, 0, 0, 0, DateTimeKind.Unspecified),
+                            End = new DateTime(2026, 12, 9, 17, 0, 0, 0, DateTimeKind.Unspecified),
+                            ResourceId = 9,
+                            Start = new DateTime(2026, 12, 9, 13, 0, 0, 0, DateTimeKind.Unspecified),
+                            Status = "Rejected",
+                            UserId = "member-3"
+                        },
+                        new
+                        {
+                            BookingId = 7,
+                            CreatedAt = new DateTime(2026, 12, 1, 9, 0, 0, 0, DateTimeKind.Unspecified),
+                            End = new DateTime(2026, 12, 10, 12, 0, 0, 0, DateTimeKind.Unspecified),
+                            ResourceId = 11,
+                            Start = new DateTime(2026, 12, 10, 10, 0, 0, 0, DateTimeKind.Unspecified),
+                            Status = "Pending",
+                            UserId = "member-1"
+                        },
+                        new
+                        {
+                            BookingId = 8,
+                            CreatedAt = new DateTime(2026, 12, 1, 9, 0, 0, 0, DateTimeKind.Unspecified),
+                            End = new DateTime(2026, 12, 10, 15, 0, 0, 0, DateTimeKind.Unspecified),
+                            ResourceId = 6,
+                            Start = new DateTime(2026, 12, 10, 13, 0, 0, 0, DateTimeKind.Unspecified),
+                            Status = "Cancelled",
+                            UserId = "member-2"
+                        },
+                        new
+                        {
+                            BookingId = 9,
+                            CreatedAt = new DateTime(2026, 12, 1, 9, 0, 0, 0, DateTimeKind.Unspecified),
+                            End = new DateTime(2026, 12, 11, 10, 30, 0, 0, DateTimeKind.Unspecified),
+                            ResourceId = 2,
+                            Start = new DateTime(2026, 12, 11, 9, 0, 0, 0, DateTimeKind.Unspecified),
+                            Status = "Approved",
+                            UserId = "member-3"
+                        },
+                        new
+                        {
+                            BookingId = 10,
+                            CreatedAt = new DateTime(2026, 12, 1, 9, 0, 0, 0, DateTimeKind.Unspecified),
+                            End = new DateTime(2026, 12, 11, 15, 0, 0, 0, DateTimeKind.Unspecified),
+                            ResourceId = 8,
+                            Start = new DateTime(2026, 12, 11, 13, 0, 0, 0, DateTimeKind.Unspecified),
+                            Status = "Pending",
+                            UserId = "member-1"
                         });
                 });
 
-            modelBuilder.Entity("Spotly.Models.Classroom", b =>
+            modelBuilder.Entity("Spotly.Models.Resource", b =>
                 {
-                    b.Property<int>("ClassroomId")
+                    b.Property<int>("ResourceId")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ClassroomId"));
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ResourceId"));
 
-                    b.Property<string>("ClassroomName")
+                    b.Property<int?>("Capacity")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Category")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
 
-                    b.Property<string>("ClassroomNumber")
+                    b.Property<string>("Code")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
 
-                    b.Property<string>("ClassroomType")
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Location")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("Name")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
-                    b.HasKey("ClassroomId");
+                    b.HasKey("ResourceId");
 
-                    b.ToTable("Classroom");
+                    b.HasIndex("Code")
+                        .IsUnique();
+
+                    b.ToTable("Resources");
 
                     b.HasData(
                         new
                         {
-                            ClassroomId = 1,
-                            ClassroomName = "Computer Lab",
-                            ClassroomNumber = "A101",
-                            ClassroomType = "Laboratory"
+                            ResourceId = 1,
+                            Capacity = 30,
+                            Category = "Lab",
+                            Code = "A101",
+                            IsActive = true,
+                            Location = "Building A, 1st floor",
+                            Name = "Computer Lab"
                         },
                         new
                         {
-                            ClassroomId = 2,
-                            ClassroomName = "Mathematics Room",
-                            ClassroomNumber = "A102",
-                            ClassroomType = "Lecture"
-                        });
-                });
-
-            modelBuilder.Entity("Spotly.Models.Student", b =>
-                {
-                    b.Property<int>("StudentId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("StudentId"));
-
-                    b.Property<string>("StudentFirstName")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("StudentLastName")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.HasKey("StudentId");
-
-                    b.ToTable("Students");
-
-                    b.HasData(
-                        new
-                        {
-                            StudentId = 1,
-                            StudentFirstName = "John",
-                            StudentLastName = "Smith"
+                            ResourceId = 2,
+                            Capacity = 35,
+                            Category = "Room",
+                            Code = "A102",
+                            IsActive = true,
+                            Location = "Building A, 1st floor",
+                            Name = "Mathematics Room"
                         },
                         new
                         {
-                            StudentId = 2,
-                            StudentFirstName = "Emma",
-                            StudentLastName = "Brown"
+                            ResourceId = 3,
+                            Capacity = 6,
+                            Category = "Room",
+                            Code = "B201",
+                            IsActive = true,
+                            Location = "Library, 2nd floor",
+                            Name = "Study Room 1"
+                        },
+                        new
+                        {
+                            ResourceId = 4,
+                            Capacity = 6,
+                            Category = "Room",
+                            Code = "B202",
+                            IsActive = true,
+                            Location = "Library, 2nd floor",
+                            Name = "Study Room 2"
+                        },
+                        new
+                        {
+                            ResourceId = 5,
+                            Capacity = 24,
+                            Category = "Lab",
+                            Code = "C110",
+                            IsActive = true,
+                            Location = "Building C, 1st floor",
+                            Name = "Chemistry Lab"
+                        },
+                        new
+                        {
+                            ResourceId = 6,
+                            Capacity = 16,
+                            Category = "Lab",
+                            Code = "C210",
+                            IsActive = true,
+                            Location = "Building C, 2nd floor",
+                            Name = "Media Lab"
+                        },
+                        new
+                        {
+                            ResourceId = 7,
+                            Category = "Equipment",
+                            Code = "PRJ-01",
+                            IsActive = true,
+                            Location = "IT desk",
+                            Name = "Projector Epson"
+                        },
+                        new
+                        {
+                            ResourceId = 8,
+                            Category = "Equipment",
+                            Code = "PRJ-02",
+                            IsActive = true,
+                            Location = "IT desk",
+                            Name = "Projector BenQ"
+                        },
+                        new
+                        {
+                            ResourceId = 9,
+                            Category = "Equipment",
+                            Code = "LAP-01",
+                            IsActive = true,
+                            Location = "IT desk",
+                            Name = "Laptop Dell Latitude"
+                        },
+                        new
+                        {
+                            ResourceId = 10,
+                            Category = "Equipment",
+                            Code = "LAP-02",
+                            IsActive = true,
+                            Location = "IT desk",
+                            Name = "Laptop MacBook Air"
+                        },
+                        new
+                        {
+                            ResourceId = 11,
+                            Category = "Equipment",
+                            Code = "CAM-01",
+                            IsActive = true,
+                            Location = "Media Lab",
+                            Name = "Camera Canon EOS"
+                        },
+                        new
+                        {
+                            ResourceId = 12,
+                            Capacity = 12,
+                            Category = "Room",
+                            Code = "D300",
+                            IsActive = false,
+                            Location = "Building D, 3rd floor",
+                            Name = "Conference Room"
                         });
                 });
 
             modelBuilder.Entity("Spotly.Models.Booking", b =>
                 {
-                    b.HasOne("Spotly.Models.Classroom", "Classroom")
+                    b.HasOne("Spotly.Models.Resource", "Resource")
                         .WithMany()
-                        .HasForeignKey("ClassroomId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .HasForeignKey("ResourceId")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("Spotly.Models.Student", "Student")
-                        .WithMany()
-                        .HasForeignKey("StudentId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Classroom");
-
-                    b.Navigation("Student");
+                    b.Navigation("Resource");
                 });
 #pragma warning restore 612, 618
         }
