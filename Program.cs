@@ -1,0 +1,33 @@
+using Microsoft.EntityFrameworkCore;
+using Spotly.Models;
+
+var builder = WebApplication.CreateBuilder(args);
+
+// Add services to the container.
+// Changed from Controllers to ControllersWithView
+builder.Services.AddControllersWithViews();
+// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
+
+builder.Services.AddDbContext<BookingContext>(options => options.UseSqlServer(builder.Configuration.GetConnectionString("BookingDB")));
+
+builder.Services.AddOpenApi();
+
+var app = builder.Build();
+
+// Configure the HTTP request pipeline.
+if (app.Environment.IsDevelopment())
+{
+    app.MapOpenApi();
+}
+
+app.UseHttpsRedirection();
+
+app.UseAuthorization();
+
+app.MapControllers();
+// This was added to get View
+app.MapControllerRoute(
+    name: "default",
+    pattern: "{controller=Home}/{action=Index}/{id?}");
+
+app.Run();
