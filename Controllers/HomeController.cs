@@ -3,11 +3,11 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Spotly.Controllers
 {
-    [Route("api/[controller]")]
+    [Route("/")]
     [ApiController]
     public class HomeController : Controller
     {
-        [HttpGet("/Booking")]
+        [HttpGet]
         public IActionResult Index()
         {
             return View("Index");

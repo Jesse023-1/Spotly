@@ -5,7 +5,7 @@ using Spotly.Models;
 
 namespace Spotly.Controllers
 {
-    [Route("api/[controller]")]
+    [Route("/[controller]")]
     [ApiController]
     public class BookingController : Controller
     {
@@ -19,7 +19,7 @@ namespace Spotly.Controllers
         [HttpGet]
 
         [HttpGet]
-        public IActionResult Bookings()
+        public IActionResult Index()
         {
             var bookings = _context.Bookings.ToList();
             return View(bookings);
@@ -53,7 +53,7 @@ namespace Spotly.Controllers
             {
                 _context.Bookings.Add(booking);
                 _context.SaveChanges();
-                return RedirectToAction("Booking");
+                return RedirectToAction("Index");
             }
             else
             {

@@ -4,7 +4,7 @@ using Spotly.Models;
 
 namespace Spotly.Controllers
 {
-    [Route("api/[controller]")]
+    [Route("/[controller]")]
     [ApiController]
     public class ResourceController : Controller
     {
@@ -16,7 +16,7 @@ namespace Spotly.Controllers
         }
 
         [HttpGet]
-        public IActionResult Resources()
+        public IActionResult Index()
         {
             var resources = _context.Resources.ToList();
             return View(resources);
@@ -51,7 +51,7 @@ namespace Spotly.Controllers
             {
                 _context.Resources.Add(resource);
                 _context.SaveChanges();
-                return RedirectToAction("Resources");
+                return RedirectToAction("Index");
             }
             else
             {
