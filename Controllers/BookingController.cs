@@ -1,4 +1,6 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Spotly.Auth;
 using Spotly.Models;
 
 // For more information on enabling Web API for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
@@ -6,6 +8,7 @@ using Spotly.Models;
 namespace Spotly.Controllers
 {
     [Route("/[controller]")]
+    [Authorize(Policy = Policies.MemberOrAdmin)]
     public class BookingController : Controller
     {
         private readonly BookingContext _context;
