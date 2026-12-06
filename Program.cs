@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Spotly.Auth;
 using Spotly.Models;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -10,6 +11,8 @@ builder.Services.AddControllersWithViews();
 
 builder.Services.AddDbContext<BookingContext>(options => options.UseSqlServer(builder.Configuration.GetConnectionString("BookingDB")));
 
+builder.Services.AddSpotlyAuth(builder.Configuration, builder.Environment);
+
 builder.Services.AddOpenApi();
 
 // Only on Azure, where APPLICATIONINSIGHTS_CONNECTION_STRING is set
@@ -19,10 +22,7 @@ if (!string.IsNullOrEmpty(builder.Configuration["APPLICATIONINSIGHTS_CONNECTION_
 }
 var app = builder.Build();
 
-using (var scope = app.Services.CreateScope())
-{
-    scope.ServiceProvider.GetRequiredService<BookingContext>().Database.Migrate();
-}
+await app.InitializeDatabaseAsync();
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
@@ -34,6 +34,7 @@ app.UseHttpsRedirection();
 
 app.UseStaticFiles(); 
 
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
