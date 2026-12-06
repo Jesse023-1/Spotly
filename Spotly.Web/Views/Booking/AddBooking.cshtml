@@ -1,5 +1,42 @@
-﻿@model Booking
+@model Booking
 @{
-
+    ViewData["Title"] = "Book a resource";
+    var booking = Model ?? new Booking();
+    if (booking.ResourceId == 0 && int.TryParse(Context.Request.Query["resourceId"].ToString(), out var preselected))
+    {
+        booking.ResourceId = preselected;
+    }
+    if (booking.Start == default)
+    {
+        // Suggest the next full hour, lasting one hour.
+        var nextHour = DateTime.Now.Date.AddHours(DateTime.Now.Hour + 1);
+        booking.Start = nextHour;
+        booking.End = nextHour.AddHours(1);
+    }
 }
-<h3>Create booking</h3>
+
+<nav class="sp-breadcrumb" aria-label="Breadcrumb">
+    <a href="~/Booking">Bookings</a> <span class="text-muted">/</span> <span class="text-muted">New</span>
+</nav>
+
+<div class="sp-page-header">
+    <div>
+        <h1>Book a resource</h1>
+        <p>Choose what you need and when you need it.</p>
+    </div>
+</div>
+
+<div class="sp-card sp-card-body sp-w-md">
+    <form asp-controller="Booking" asp-action="Add" method="post" class="sp-form" novalidate>
+        <partial name="_BookingForm" model="booking" />
+        <div class="sp-form-actions">
+            <a class="btn btn-light" href="~/Booking">Cancel</a>
+            <button type="submit" class="btn btn-primary">Request booking</button>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/booking-form.js" asp-append-version="true"></script>
+}

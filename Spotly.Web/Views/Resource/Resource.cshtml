@@ -1,5 +1,77 @@
-﻿@model Resource
+@using Spotly.Auth
+@model Resource
 @{
-
+    ViewData["Title"] = Model.Name;
 }
-<h3>Resource</h3>
+
+<nav class="sp-breadcrumb" aria-label="Breadcrumb">
+    <a href="~/Resource">Resources</a> <span class="text-muted">/</span> <span class="text-muted">@Model.Name</span>
+</nav>
+
+<div class="sp-page-header">
+    <div class="d-flex align-items-center gap-3">
+        <partial name="_CategoryIcon" model="Model.Category" />
+        <div>
+            <h1 class="mb-0">@Model.Name</h1>
+            <span class="sp-code">@Model.Code</span>
+        </div>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        @if (User.IsInRole(Roles.Admin))
+        {
+            <a class="btn btn-light" href="~/Resource/@Model.ResourceId/UpdateResource">Edit</a>
+            <a class="btn btn-outline-danger" href="~/Resource/@Model.ResourceId/RemoveResource">Delete</a>
+        }
+        @if (Model.IsActive)
+        {
+            <a class="btn btn-primary" href="~/Booking/AddBooking?resourceId=@Model.ResourceId">Book this resource</a>
+        }
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <section class="sp-card sp-card-body">
+            <h2 class="h6 text-uppercase text-muted mb-3">Details</h2>
+            <dl class="sp-details">
+                <dt>Category</dt>
+                <dd><span class="sp-badge sp-badge-neutral">@Model.Category</span></dd>
+
+                <dt>Code</dt>
+                <dd>@Model.Code</dd>
+
+                <dt>Location</dt>
+                <dd>@(string.IsNullOrWhiteSpace(Model.Location) ? "Not set" : Model.Location)</dd>
+
+                <dt>Capacity</dt>
+                <dd>@(Model.Capacity.HasValue ? $"{Model.Capacity} people" : "Not applicable")</dd>
+
+                <dt>Status</dt>
+                <dd>
+                    @if (Model.IsActive)
+                    {
+                        <span class="sp-badge sp-badge-active">Available</span>
+                    }
+                    else
+                    {
+                        <span class="sp-badge sp-badge-inactive">Unavailable</span>
+                    }
+                </dd>
+            </dl>
+        </section>
+    </div>
+    <div class="col-lg-4">
+        <aside class="sp-card sp-card-body">
+            <h2 class="h6 mb-2">Ready to book?</h2>
+            @if (Model.IsActive)
+            {
+                <p class="text-muted small">Pick a start and end time. If the slot overlaps an existing booking you'll be asked to choose another one.</p>
+                <a class="btn btn-primary w-100" href="~/Booking/AddBooking?resourceId=@Model.ResourceId">Book this resource</a>
+            }
+            else
+            {
+                <p class="text-muted small mb-0">This resource is not available for booking right now.</p>
+            }
+        </aside>
+    </div>
+</div>

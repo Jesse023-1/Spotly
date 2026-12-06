@@ -1,5 +1,69 @@
-﻿@model IEnumerable<Booking>
+@model IEnumerable<Booking>
 @{
-
+    ViewData["Title"] = "Bookings";
+    var bookings = Model?.OrderBy(b => b.Start).ToList() ?? new List<Booking>();
+    var pendingCount = bookings.Count(b => b.Status == BookingStatus.Pending);
+    var approvedCount = bookings.Count(b => b.Status == BookingStatus.Approved);
 }
-<h3>Bookings</h3>
+
+<div class="sp-page-header">
+    <div>
+        <h1>Bookings</h1>
+        <p>
+            @bookings.Count total
+            <span aria-hidden="true">&middot;</span> @approvedCount approved
+            <span aria-hidden="true">&middot;</span> @pendingCount pending
+        </p>
+    </div>
+    <a class="btn btn-primary" href="~/Booking/AddBooking">+ New booking</a>
+</div>
+
+@if (bookings.Count == 0)
+{
+    <partial name="_EmptyState" view-data='new ViewDataDictionary(ViewData) {
+        ["EmptyTitle"] = "No bookings yet",
+        ["EmptyText"] = "When you book a room, lab or piece of equipment it will show up here with its status.",
+        ["EmptyActionText"] = "Book a resource",
+        ["EmptyActionHref"] = "~/Booking/AddBooking" }' />
+}
+else
+{
+    <div class="sp-card overflow-hidden">
+        <div class="table-responsive">
+            <table class="table sp-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Resource</th>
+                        <th scope="col">Date</th>
+                        <th scope="col">Time</th>
+                        <th scope="col">Status</th>
+                        <th scope="col" class="text-end"><span class="visually-hidden">Actions</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var booking in bookings)
+                    {
+                        <tr>
+                            <td>
+                                <a class="fw-semibold text-reset text-decoration-none" href="~/Booking/@booking.BookingId">
+                                    @(booking.Resource?.Name ?? $"Resource #{booking.ResourceId}")
+                                </a>
+                                <div class="small text-muted">Booking #@booking.BookingId</div>
+                            </td>
+                            <td class="text-nowrap">@booking.Start.ToString("ddd, MMM d, yyyy")</td>
+                            <td class="text-nowrap">@booking.Start.ToString("h:mm tt") &ndash; @booking.End.ToString("h:mm tt")</td>
+                            <td><partial name="_StatusBadge" model="booking.Status" /></td>
+                            <td class="text-end text-nowrap">
+                                <a class="btn btn-sm btn-light" href="~/Booking/@booking.BookingId">View</a>
+                                @if (booking.BlocksSlot)
+                                {
+                                    <a class="btn btn-sm btn-light" href="~/Booking/@booking.BookingId/UpdateBooking">Edit</a>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

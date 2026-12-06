@@ -1,5 +1,75 @@
-﻿@model IEnumerable<Resource>
+@using Spotly.Auth
+@model IEnumerable<Resource>
 @{
-
+    ViewData["Title"] = "Resources";
+    var resources = Model?.ToList() ?? new List<Resource>();
+    var activeCount = resources.Count(r => r.IsActive);
 }
-<h3>Resources</h3>
+
+<div class="sp-page-header">
+    <div>
+        <h1>Resources</h1>
+        <p>@activeCount of @resources.Count resources available to book.</p>
+    </div>
+    @if (User.IsInRole(Roles.Admin))
+    {
+        <a class="btn btn-soft" href="~/Resource/AddResource">+ Add resource</a>
+    }
+</div>
+
+@if (resources.Count == 0)
+{
+    <partial name="_EmptyState" view-data='new ViewDataDictionary(ViewData) {
+        ["EmptyTitle"] = "No resources yet",
+        ["EmptyText"] = "Rooms, labs and equipment will show up here once they are added.",
+        ["EmptyActionText"] = User.IsInRole(Roles.Admin) ? "Add a resource" : null,
+        ["EmptyActionHref"] = "~/Resource/AddResource" }' />
+}
+else
+{
+    <div class="row g-3 g-md-4">
+        @foreach (var resource in resources.OrderByDescending(r => r.IsActive).ThenBy(r => r.Category).ThenBy(r => r.Name))
+        {
+            <div class="col-sm-6 col-lg-4">
+                <article class="sp-card sp-card-hover sp-resource-card @(resource.IsActive ? "" : "is-inactive")">
+                    <div class="sp-card-body">
+                        <div class="d-flex align-items-start gap-3 mb-2">
+                            <partial name="_CategoryIcon" model="resource.Category" />
+                            <div class="flex-grow-1 min-w-0">
+                                <h2 class="h6 mb-1">
+                                    <a class="text-reset text-decoration-none" href="~/Resource/@resource.ResourceId">@resource.Name</a>
+                                </h2>
+                                <span class="sp-code">@resource.Code</span>
+                            </div>
+                            @if (resource.IsActive)
+                            {
+                                <span class="sp-badge sp-badge-active">Available</span>
+                            }
+                            else
+                            {
+                                <span class="sp-badge sp-badge-inactive">Unavailable</span>
+                            }
+                        </div>
+                        <ul class="sp-meta">
+                            <li>
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></svg>
+                                <span>@(string.IsNullOrWhiteSpace(resource.Location) ? "Location not set" : resource.Location)</span>
+                            </li>
+                            <li>
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20a6.5 6.5 0 0 1 13 0" /><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18.5 20a6.5 6.5 0 0 0-2.5-5.1" /></svg>
+                                <span>@(resource.Capacity.HasValue ? $"Up to {resource.Capacity} people" : resource.Category.ToString())</span>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="sp-card-footer">
+                        <a class="btn btn-sm btn-light" href="~/Resource/@resource.ResourceId">Details</a>
+                        @if (resource.IsActive)
+                        {
+                            <a class="btn btn-sm btn-primary" href="~/Booking/AddBooking?resourceId=@resource.ResourceId">Book</a>
+                        }
+                    </div>
+                </article>
+            </div>
+        }
+    </div>
+}

@@ -1,5 +1,7 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Spotly.Auth;
 using Spotly.Models;
 
 namespace Spotly.Controllers
@@ -38,12 +40,14 @@ namespace Spotly.Controllers
 
 
         [HttpGet("AddResource")]
+        [Authorize(Policy = Policies.AdminOnly)]
         public IActionResult Add()
         {
             return View("AddResource");
         }
 
         [HttpPost("AddResource")]
+        [Authorize(Policy = Policies.AdminOnly)]
         public IActionResult Add(Resource resource)
         {
             if (ModelState.IsValid)
@@ -59,6 +63,7 @@ namespace Spotly.Controllers
         }
 
         [HttpGet("{id}/UpdateResource")]
+        [Authorize(Policy = Policies.AdminOnly)]
         public IActionResult EditResource(int id)
         {
 
@@ -72,6 +77,7 @@ namespace Spotly.Controllers
         }
 
         [HttpPost("{id}/UpdateResource")]
+        [Authorize(Policy = Policies.AdminOnly)]
         public IActionResult Edit(Resource resource)
         {
             if (!ModelState.IsValid)
@@ -86,6 +92,7 @@ namespace Spotly.Controllers
         }
 
         [HttpGet("{id}/RemoveResource")]
+        [Authorize(Policy = Policies.AdminOnly)]
         public IActionResult Delete(int id)
         {
             var resource = _context.Resources.Find(id);
@@ -97,6 +104,7 @@ namespace Spotly.Controllers
         }
 
         [HttpPost("{id}/RemoveResource")]
+        [Authorize(Policy = Policies.AdminOnly)]
         public IActionResult Delete(int id, Resource resource)
         {
             if (_context.Bookings.Any(b => b.ResourceId == id))

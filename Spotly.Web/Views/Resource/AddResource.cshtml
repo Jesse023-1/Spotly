@@ -1,5 +1,29 @@
-﻿@model Resource
+@model Resource
 @{
-
+    ViewData["Title"] = "Add resource";
 }
-<h3>Create resource</h3>
+
+<nav class="sp-breadcrumb" aria-label="Breadcrumb">
+    <a href="~/Resource">Resources</a> <span class="text-muted">/</span> <span class="text-muted">Add</span>
+</nav>
+
+<div class="sp-page-header">
+    <div>
+        <h1>Add resource</h1>
+        <p>Add a room, lab or piece of equipment members can book.</p>
+    </div>
+</div>
+
+<div class="sp-card sp-card-body sp-w-md">
+    <form asp-controller="Resource" asp-action="Add" method="post" class="sp-form" novalidate>
+        <partial name="_ResourceForm" model="Model ?? new Resource()" />
+        <div class="sp-form-actions">
+            <a class="btn btn-light" href="~/Resource">Cancel</a>
+            <button type="submit" class="btn btn-primary">Add resource</button>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

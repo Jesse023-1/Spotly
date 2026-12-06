@@ -1,0 +1,42 @@
+@model Booking
+@{
+    // Optional: a controller can pass ViewBag.Resources (IEnumerable<Resource>) to get a dropdown.
+    var resources = ViewBag.Resources as IEnumerable<Resource>;
+}
+
+<div asp-validation-summary="ModelOnly"></div>
+<input type="hidden" asp-for="UserId" />
+
+<div class="row g-3">
+    <div class="col-12">
+        <label asp-for="ResourceId" class="form-label">Resource</label>
+        @if (resources != null)
+        {
+            <select asp-for="ResourceId" class="form-select"
+                    asp-items="@(new SelectList(resources.Where(r => r.IsActive).OrderBy(r => r.Name), nameof(Resource.ResourceId), nameof(Resource.Name)))">
+                <option value="">Choose a resource...</option>
+            </select>
+        }
+        else
+        {
+            <input asp-for="ResourceId" class="form-control" min="1" />
+            <div class="form-text">Enter the resource number shown on the <a href="~/Resource" target="_blank">resources page</a>.</div>
+        }
+        <span asp-validation-for="ResourceId" class="text-danger"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="Start" class="form-label">Starts</label>
+        <input asp-for="Start" class="form-control" />
+        <span asp-validation-for="Start" class="text-danger"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="End" class="form-label">Ends</label>
+        <input asp-for="End" class="form-control" />
+        <span asp-validation-for="End" class="text-danger"></span>
+    </div>
+    <div class="col-12">
+        <div class="alert alert-light border small mb-0" role="note">
+            New bookings start as <strong>Pending</strong> until an admin approves them. A resource can't have two overlapping bookings.
+        </div>
+    </div>
+</div>

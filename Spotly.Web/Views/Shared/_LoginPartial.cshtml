@@ -1,0 +1,25 @@
+@using Spotly.Auth
+@if (User.Identity?.IsAuthenticated == true)
+{
+    var name = User.Identity.Name ?? "";
+    <div class="d-flex align-items-center gap-2 ms-md-2">
+        <span class="sp-user">
+            <span class="sp-avatar" aria-hidden="true">@(name.Length > 0 ? name.Substring(0, 1) : "?")</span>
+            <span class="d-md-none d-lg-inline">@name</span>
+            @if (User.IsInRole(Roles.Admin))
+            {
+                <span class="sp-badge sp-badge-role">Admin</span>
+            }
+        </span>
+        <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
+            <button type="submit" class="btn btn-light">Log out</button>
+        </form>
+    </div>
+}
+else
+{
+    <div class="d-flex align-items-center gap-2 ms-md-2">
+        <a class="btn btn-light" asp-controller="Account" asp-action="Login">Log in</a>
+        <a class="btn btn-outline-primary" asp-controller="Account" asp-action="Register">Register</a>
+    </div>
+}

@@ -1,6 +1,19 @@
-﻿@model Booking
-<h3>Delete booking #@Model.BookingId?</h3>
-<form asp-action="Delete" asp-route-id="@Model.BookingId" method="post">
-    <button type="submit" class="btn btn-danger">Delete</button>
-    <a asp-action="Index" class="btn btn-secondary">Cancel</a>
-</form>
+@model Booking
+@{
+    ViewData["Title"] = $"Delete booking #{Model.BookingId}";
+}
+
+<div class="sp-card sp-card-body sp-w-sm mx-auto">
+    <h1 class="h4">Delete this booking?</h1>
+    <p class="text-muted">
+        Booking #@Model.BookingId for <strong>@(Model.Resource?.Name ?? $"Resource #{Model.ResourceId}")</strong>
+        on @Model.Start.ToString("ddd, MMM d") from @Model.Start.ToString("h:mm tt") to @Model.End.ToString("h:mm tt") will be removed.
+    </p>
+    <form asp-controller="Booking" asp-action="Delete" asp-route-id="@Model.BookingId" method="post">
+        <input type="hidden" asp-for="BookingId" />
+        <div class="sp-form-actions">
+            <a class="btn btn-light" href="~/Booking/@Model.BookingId">Keep booking</a>
+            <button type="submit" class="btn btn-danger">Delete booking</button>
+        </div>
+    </form>
+</div>

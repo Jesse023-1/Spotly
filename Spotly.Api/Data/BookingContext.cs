@@ -1,8 +1,9 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 
 namespace Spotly.Models
 {
-    public class BookingContext:DbContext
+    public class BookingContext : IdentityDbContext<ApplicationUser>
     {
         public BookingContext(DbContextOptions<BookingContext> options): base(options) {}
 

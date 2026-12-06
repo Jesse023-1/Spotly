@@ -1,0 +1,23 @@
+@model ResourceCategory
+@{
+    var css = Model switch
+    {
+        ResourceCategory.Lab => "sp-cat-lab",
+        ResourceCategory.Equipment => "sp-cat-equipment",
+        _ => "sp-cat-room"
+    };
+}
+<span class="sp-icon-tile @css" aria-hidden="true">
+    @switch (Model)
+    {
+        case ResourceCategory.Lab:
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6" /><path d="M10 3v6L4.5 18.5A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.5-2.5L14 9V3" /><path d="M7 15h10" /></svg>
+            break;
+        case ResourceCategory.Equipment:
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="12" rx="2" /><path d="M8 21h8" /><path d="M12 17v4" /></svg>
+            break;
+        default:
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18" /><path d="M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16" /><path d="M14 12h.01" /></svg>
+            break;
+    }
+</span>

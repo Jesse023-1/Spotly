@@ -1,8 +1,102 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@{
+    ViewData["Title"] = "Home";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+<section class="sp-hero mb-5">
+    <span class="sp-eyebrow">Campus resource booking</span>
+    <h1 class="mb-3">Rooms, labs and equipment across campus, with zero double bookings.</h1>
+    <p class="mb-4">Every request is checked against existing bookings before it is saved and reviewed by an admin before it is confirmed. Plans change? Cancel up to 24 hours before your start time.</p>
+    <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-light btn-lg px-4" asp-controller="Resource" asp-action="Index">Browse resources</a>
+        <a class="btn btn-outline-light btn-lg px-4" href="~/Booking/AddBooking">Book now</a>
+    </div>
+</section>
+
+<section class="mb-5" aria-label="What Spotly guarantees">
+    <div class="row g-3 g-md-4">
+        <div class="col-6 col-lg-3">
+            <div class="sp-card sp-card-body h-100">
+                <div class="sp-stat">0</div>
+                <p class="sp-stat-label">overlapping bookings on the same resource</p>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="sp-card sp-card-body h-100">
+                <div class="sp-stat">24 h</div>
+                <p class="sp-stat-label">minimum notice to cancel your own booking</p>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="sp-card sp-card-body h-100">
+                <div class="sp-stat">100%</div>
+                <p class="sp-stat-label">of requests approved or rejected by an admin</p>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="sp-card sp-card-body h-100">
+                <div class="sp-stat">3</div>
+                <p class="sp-stat-label">resource types: rooms, labs and equipment</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="mb-5" aria-labelledby="categories-title">
+    <h2 id="categories-title" class="sp-section-title">What can you book?</h2>
+    <div class="row g-3 g-md-4">
+        <div class="col-md-4">
+            <a class="sp-card sp-card-hover sp-card-body d-flex gap-3 text-decoration-none h-100" asp-controller="Resource" asp-action="Index">
+                <partial name="_CategoryIcon" model="ResourceCategory.Room" />
+                <div>
+                    <h3 class="h6 mb-1">Rooms</h3>
+                    <p class="text-muted small mb-0">Study rooms, classrooms and meeting spaces for groups of any size.</p>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-4">
+            <a class="sp-card sp-card-hover sp-card-body d-flex gap-3 text-decoration-none h-100" asp-controller="Resource" asp-action="Index">
+                <partial name="_CategoryIcon" model="ResourceCategory.Lab" />
+                <div>
+                    <h3 class="h6 mb-1">Labs</h3>
+                    <p class="text-muted small mb-0">Computer, chemistry and media labs with the tools you need.</p>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-4">
+            <a class="sp-card sp-card-hover sp-card-body d-flex gap-3 text-decoration-none h-100" asp-controller="Resource" asp-action="Index">
+                <partial name="_CategoryIcon" model="ResourceCategory.Equipment" />
+                <div>
+                    <h3 class="h6 mb-1">Equipment</h3>
+                    <p class="text-muted small mb-0">Projectors, laptops and cameras you can pick up from the IT desk.</p>
+                </div>
+            </a>
+        </div>
+    </div>
+</section>
+
+<section aria-labelledby="how-title">
+    <h2 id="how-title" class="sp-section-title">How it works</h2>
+    <div class="row g-3 g-md-4">
+        <div class="col-md-4">
+            <div class="sp-card sp-card-body h-100">
+                <span class="sp-step-number">1</span>
+                <h3 class="h6">Find a resource</h3>
+                <p class="text-muted small mb-0">Search by name or type and check each resource&rsquo;s location and capacity.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="sp-card sp-card-body h-100">
+                <span class="sp-step-number">2</span>
+                <h3 class="h6">Request a time</h3>
+                <p class="text-muted small mb-0">Pick a start and end time. A slot that overlaps an existing booking is refused.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="sp-card sp-card-body h-100">
+                <span class="sp-step-number">3</span>
+                <h3 class="h6">Get approved</h3>
+                <p class="text-muted small mb-0">Your request stays Pending until an admin approves or rejects it. Track every status in your bookings.</p>
+            </div>
+        </div>
+    </div>
+</section>
