@@ -1,6 +1,4 @@
-@Spotly.Api_HostAddress = http://localhost:5199
+POST https://localhost:7184/api/auth/token
+Content-Type: application/json
 
-GET {{Spotly.Api_HostAddress}}/weatherforecast/
-Accept: application/json
-
-###
+{ "email": "member1@spotly.local", "password": "Spotly#Demo2026" }
