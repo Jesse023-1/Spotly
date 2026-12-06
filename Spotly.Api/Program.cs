@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Spotly.Auth;
 using Spotly.Models;
+using Spotly.Api.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -8,6 +9,8 @@ builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 builder.Services.AddDbContext<BookingContext>(o =>
     o.UseSqlServer(builder.Configuration.GetConnectionString("BookingDB")));
+builder.Services.AddScoped<IBookingService, BookingService>();
+
 builder.Services.AddSpotlyAuth(builder.Configuration, builder.Environment);
 
 if (!string.IsNullOrEmpty(builder.Configuration["APPLICATIONINSIGHTS_CONNECTION_STRING"]))

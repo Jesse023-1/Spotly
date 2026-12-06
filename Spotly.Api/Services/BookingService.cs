@@ -1,0 +1,98 @@
+﻿using System.Data;
+using System.Security.Cryptography.X509Certificates;
+using Microsoft.EntityFrameworkCore;
+using Spotly.Models;
+
+
+namespace Spotly.Api.Services
+{
+    public enum BookingResult { Ok, NotFound, Conflict, Invalid, TooLate, Forbidden }
+    
+    public interface IBookingService
+    {
+        Task<(BookingResult, Booking?)> CreateAsync(Booking booking);
+        Task<BookingResult> CancelAsync(int bookingId, string userId, DateTime now);
+        Task<BookingResult> ApproveAsync(int bookingId);
+        Task<BookingResult> RejectAsync(int bookingId);
+    }
+    public class BookingService: IBookingService
+    {
+        public static readonly TimeSpan CancelNotice = TimeSpan.FromHours(24);
+        private readonly BookingContext _db;
+
+        public BookingService(BookingContext db) => _db = db;
+
+        //Two bookings overlap when each starts before the other ends.
+        // Touching edges (10:00-11:00 and 11:00-12:00) do NOT overlap.
+        public static bool Overlaps(DateTime aStart, DateTime aEnd, DateTime bStart, DateTime bEnd) => 
+            aStart < bEnd && bStart < aEnd;
+
+        private Task<bool> HasConflictAsync(int resourceId, DateTime start, DateTime end, int? ignoreId = null) =>
+            _db.Bookings.AnyAsync(b =>
+            b.ResourceId == resourceId &&
+            b.BookingId != ignoreId &&
+            (b.Status == BookingStatus.Pending || b.Status == BookingStatus.Approved) &&
+            b.Start < end && start < b.End);
+
+        public async Task <(BookingResult, Booking?)> CreateAsync(Booking booking)
+        {
+            if (booking.End <= booking.Start) return (BookingResult.Invalid, null);
+            if (!await _db.Resources.AnyAsync(r => r.ResourceId == booking.ResourceId && r.IsActive))
+                return (BookingResult.NotFound, null);
+
+            // Serializable: SQL server locks the range checked
+            await using var tx = await
+                _db.Database.BeginTransactionAsync(IsolationLevel.Serializable);
+
+            try
+            {
+                if (await HasConflictAsync(booking.ResourceId, booking.Start, booking.End))
+                    return (BookingResult.Conflict, null);
+
+                booking.Status = BookingStatus.Pending;
+                booking.CreatedAt = DateTime.UtcNow;
+                _db.Bookings.Add(booking);
+                await _db.SaveChangesAsync();
+                await tx.CommitAsync();
+                return (BookingResult.Ok, booking);
+            } catch (Exception ex) when (ex is DbUpdateException || ex is Microsoft.Data.SqlClient.SqlException)
+            {
+                return (BookingResult.Conflict, null);
+            }
+        }
+
+        public async Task<BookingResult> CancelAsync(int bookingId, string userId, DateTime now)
+        {
+            var b = await _db.Bookings.FindAsync(bookingId);
+            if (b == null) return BookingResult.NotFound;
+            if (b.UserId != userId) return BookingResult.Forbidden;
+            if (b.Start - now < CancelNotice) return BookingResult.TooLate;
+            b.Status = BookingStatus.Cancelled;
+            await _db.SaveChangesAsync();
+            return BookingResult.Ok;
+        }
+
+        public async Task<BookingResult> ApproveAsync(int bookingId)
+        {
+            var b = await _db.Bookings.FindAsync(bookingId);
+            if (b == null) return BookingResult.NotFound;
+            var clash = await _db.Bookings.AnyAsync(x => x.ResourceId == b.ResourceId &&
+            x.BookingId != b.BookingId && x.Status == BookingStatus.Approved &&
+            x.Start < b.End && b.Start < x.End);
+
+            if (clash) return BookingResult.Conflict;
+            b.Status = BookingStatus.Approved;
+            await _db.SaveChangesAsync();
+            return BookingResult.Ok;
+        }
+
+        public async Task<BookingResult> RejectAsync(int bookingId)
+        {
+            var b = await _db.Bookings.FindAsync(bookingId);
+            if (b == null) return BookingResult.NotFound;
+            b.Status = BookingStatus.Rejected;
+            await _db.SaveChangesAsync();
+            return BookingResult.Ok;
+        }
+    }
+}
