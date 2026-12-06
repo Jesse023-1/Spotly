@@ -5,7 +5,7 @@ using Spotly.Models;
 namespace Spotly.Controllers
 {
     [Route("/[controller]")]
-    [ApiController]
+  
     public class ResourceController : Controller
     {
         private readonly BookingContext _context;
@@ -40,11 +40,10 @@ namespace Spotly.Controllers
         [HttpGet("AddResource")]
         public IActionResult Add()
         {
-            return View("Resource"); // Change to an Add page
+            return View("AddResource");
         }
 
-        // POST api/<BookingController>
-        [HttpPost]
+        [HttpPost("AddResource")]
         public IActionResult Add(Resource resource)
         {
             if (ModelState.IsValid)
@@ -55,7 +54,7 @@ namespace Spotly.Controllers
             }
             else
             {
-                return View(resource);
+                return View("AddResource", resource);
             }
         }
 
@@ -72,21 +71,21 @@ namespace Spotly.Controllers
             return View(resource);
         }
 
-        [HttpPost]
+        [HttpPost("{id}/UpdateResource")]
         public IActionResult Edit(Resource resource)
         {
             if (!ModelState.IsValid)
             {
-                return View(resource);
+                return View("EditResource", resource);
             }
 
             _context.Resources.Update(resource);
             _context.SaveChanges();
 
-            return RedirectToAction("Index", "Home"); //Home controller
+            return RedirectToAction("Index");
         }
 
-        [HttpGet("{id}/RemoveBooking")]
+        [HttpGet("{id}/RemoveResource")]
         public IActionResult Delete(int id)
         {
             var resource = _context.Resources.Find(id);
@@ -94,12 +93,17 @@ namespace Spotly.Controllers
             {
                 return NotFound();
             }
-            return View(resource);
+            return View("DeleteResource", resource);
         }
 
-        [HttpPost]
+        [HttpPost("{id}/RemoveResource")]
         public IActionResult Delete(int id, Resource resource)
         {
+            if (_context.Bookings.Any(b => b.ResourceId == id))
+            {
+                TempData["Error"] = "This resource has bookings and can't be deleted.";
+                return RedirectToAction("Index");
+            }
             var resourceToDelete = _context.Resources.Find(id);
             if (resourceToDelete != null)
             {
@@ -107,7 +111,7 @@ namespace Spotly.Controllers
                 _context.SaveChanges();
             }
 
-            return RedirectToAction("Index", "Home");
+            return RedirectToAction("Index");
         }
 
     }

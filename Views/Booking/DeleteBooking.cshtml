@@ -1,0 +1,6 @@
+﻿@model Booking
+<h3>Delete booking #@Model.BookingId?</h3>
+<form asp-action="Delete" asp-route-id="@Model.BookingId" method="post">
+    <button type="submit" class="btn btn-danger">Delete</button>
+    <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+</form>

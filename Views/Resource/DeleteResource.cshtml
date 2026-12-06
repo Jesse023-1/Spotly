@@ -1,0 +1,7 @@
+﻿@model Resource
+<h3>Delete @Model.Name (@Model.Code)?</h3>
+<p>@Model.Category · @Model.Location</p>
+<form asp-action="Delete" asp-route-id="@Model.ResourceId" method="post">
+    <button type="submit" class="btn btn-danger">Delete</button>
+    <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+</form>

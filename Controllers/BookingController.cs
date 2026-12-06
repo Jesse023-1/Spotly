@@ -6,7 +6,6 @@ using Spotly.Models;
 namespace Spotly.Controllers
 {
     [Route("/[controller]")]
-    [ApiController]
     public class BookingController : Controller
     {
         private readonly BookingContext _context;
@@ -16,7 +15,6 @@ namespace Spotly.Controllers
             _context = context;
         }
 
-        [HttpGet]
 
         [HttpGet]
         public IActionResult Index()
@@ -46,7 +44,7 @@ namespace Spotly.Controllers
         }
 
         // POST api/<BookingController>
-        [HttpPost]
+        [HttpPost("AddBooking")]
         public IActionResult Add(Booking booking)
         {
             if (ModelState.IsValid)
@@ -57,7 +55,7 @@ namespace Spotly.Controllers
             }
             else
             {
-                return View(booking);
+                return View("AddBooking", booking);
             }
         }
 
@@ -74,18 +72,17 @@ namespace Spotly.Controllers
             return View(booking);
         }
 
-        [HttpPost]
+        [HttpPost("{id}/UpdateBooking")]
         public IActionResult Edit(Booking booking)
         {
             if (!ModelState.IsValid)
             {
-                return View(booking);
-            }
+                return View("EditBooking", booking);            }
 
             _context.Bookings.Update(booking);
             _context.SaveChanges();
 
-            return RedirectToAction("Index", "Home"); //Home controller
+            return RedirectToAction("Index");
         }
 
 
@@ -97,10 +94,10 @@ namespace Spotly.Controllers
             {
                 return NotFound();
             }
-            return View(booking);
+            return View("DeleteBooking", booking);
         }
 
-        [HttpPost]
+        [HttpPost("{id}/RemoveBooking")]
         public IActionResult Delete(int id, Booking booking)
         {
             var bookingToDelete = _context.Bookings.Find(id);
@@ -110,7 +107,7 @@ namespace Spotly.Controllers
                 _context.SaveChanges();
             }
 
-            return RedirectToAction("Index", "Home");
+            return RedirectToAction("Index");
         }
     }
 }

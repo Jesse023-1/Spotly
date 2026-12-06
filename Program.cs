@@ -12,7 +12,17 @@ builder.Services.AddDbContext<BookingContext>(options => options.UseSqlServer(bu
 
 builder.Services.AddOpenApi();
 
+// Only on Azure, where APPLICATIONINSIGHTS_CONNECTION_STRING is set
+if (!string.IsNullOrEmpty(builder.Configuration["APPLICATIONINSIGHTS_CONNECTION_STRING"]))
+{
+    builder.Services.AddApplicationInsightsTelemetry();
+}
 var app = builder.Build();
+
+using (var scope = app.Services.CreateScope())
+{
+    scope.ServiceProvider.GetRequiredService<BookingContext>().Database.Migrate();
+}
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
