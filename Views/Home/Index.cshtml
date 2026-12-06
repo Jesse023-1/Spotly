@@ -4,11 +4,40 @@
 
 <section class="sp-hero mb-5">
     <span class="sp-eyebrow">Campus resource booking</span>
-    <h1 class="mb-3">Find a room, lab or piece of gear and book it in seconds.</h1>
-    <p class="mb-4">Spotly shows what's available across campus and keeps every booking conflict free, so you can spend less time hunting for space and more time using it.</p>
+    <h1 class="mb-3">Rooms, labs and equipment across campus, with zero double bookings.</h1>
+    <p class="mb-4">Every request is checked against existing bookings before it is saved and reviewed by an admin before it is confirmed. Plans change? Cancel up to 24 hours before your start time.</p>
     <div class="d-flex flex-wrap gap-2">
         <a class="btn btn-light btn-lg px-4" asp-controller="Resource" asp-action="Index">Browse resources</a>
         <a class="btn btn-outline-light btn-lg px-4" href="~/Booking/AddBooking">Book now</a>
+    </div>
+</section>
+
+<section class="mb-5" aria-label="What Spotly guarantees">
+    <div class="row g-3 g-md-4">
+        <div class="col-6 col-lg-3">
+            <div class="sp-card sp-card-body h-100">
+                <div class="sp-stat">0</div>
+                <p class="sp-stat-label">overlapping bookings on the same resource</p>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="sp-card sp-card-body h-100">
+                <div class="sp-stat">24 h</div>
+                <p class="sp-stat-label">minimum notice to cancel your own booking</p>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="sp-card sp-card-body h-100">
+                <div class="sp-stat">100%</div>
+                <p class="sp-stat-label">of requests approved or rejected by an admin</p>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="sp-card sp-card-body h-100">
+                <div class="sp-stat">3</div>
+                <p class="sp-stat-label">resource types: rooms, labs and equipment</p>
+            </div>
+        </div>
     </div>
 </section>
 
@@ -52,21 +81,21 @@
             <div class="sp-card sp-card-body h-100">
                 <span class="sp-step-number">1</span>
                 <h3 class="h6">Find a resource</h3>
-                <p class="text-muted small mb-0">Browse the catalogue and check the location, capacity and availability.</p>
+                <p class="text-muted small mb-0">Search by name or type and check each resource&rsquo;s location and capacity.</p>
             </div>
         </div>
         <div class="col-md-4">
             <div class="sp-card sp-card-body h-100">
                 <span class="sp-step-number">2</span>
                 <h3 class="h6">Request a time</h3>
-                <p class="text-muted small mb-0">Pick a start and end time. Overlapping bookings are blocked automatically.</p>
+                <p class="text-muted small mb-0">Pick a start and end time. A slot that overlaps an existing booking is refused.</p>
             </div>
         </div>
         <div class="col-md-4">
             <div class="sp-card sp-card-body h-100">
                 <span class="sp-step-number">3</span>
                 <h3 class="h6">Get approved</h3>
-                <p class="text-muted small mb-0">An admin approves your request and you can follow its status in your bookings.</p>
+                <p class="text-muted small mb-0">Your request stays Pending until an admin approves or rejects it. Track every status in your bookings.</p>
             </div>
         </div>
     </div>

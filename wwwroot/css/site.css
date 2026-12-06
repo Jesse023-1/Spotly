@@ -668,3 +668,19 @@ a:focus-visible {
   border-color: #e6c4b8;
   color: #8a3a28;
 }
+
+/* Stat tiles on the home page */
+.sp-stat {
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--sp-evergreen);
+  letter-spacing: -0.02em;
+  margin-bottom: .5rem;
+}
+
+.sp-stat-label {
+  color: var(--sp-muted);
+  font-size: .9rem;
+  margin: 0;
+}
