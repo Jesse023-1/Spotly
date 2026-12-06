@@ -1,4 +1,32 @@
-﻿@model Resource
+@model Resource
 @{
+    ViewData["Title"] = $"Edit {Model.Name}";
 }
-<h3>Edit Resource</h3>
+
+<nav class="sp-breadcrumb" aria-label="Breadcrumb">
+    <a href="~/Resource">Resources</a> <span class="text-muted">/</span>
+    <a href="~/Resource/@Model.ResourceId">@Model.Name</a> <span class="text-muted">/</span>
+    <span class="text-muted">Edit</span>
+</nav>
+
+<div class="sp-page-header">
+    <div>
+        <h1>Edit resource</h1>
+        <p>Update the details for <strong>@Model.Name</strong>.</p>
+    </div>
+</div>
+
+<div class="sp-card sp-card-body" style="max-width: 48rem;">
+    <form asp-controller="Resource" asp-action="Edit" asp-route-id="@Model.ResourceId" method="post" class="sp-form" novalidate>
+        <input type="hidden" asp-for="ResourceId" />
+        <partial name="_ResourceForm" model="Model" />
+        <div class="sp-form-actions">
+            <a class="btn btn-light" href="~/Resource/@Model.ResourceId">Cancel</a>
+            <button type="submit" class="btn btn-primary">Save changes</button>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

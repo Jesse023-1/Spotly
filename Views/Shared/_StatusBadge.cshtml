@@ -1,0 +1,11 @@
+@model BookingStatus
+@{
+    var css = Model switch
+    {
+        BookingStatus.Approved => "sp-badge-approved",
+        BookingStatus.Rejected => "sp-badge-rejected",
+        BookingStatus.Cancelled => "sp-badge-cancelled",
+        _ => "sp-badge-pending"
+    };
+}
+<span class="sp-badge @css">@Model</span>

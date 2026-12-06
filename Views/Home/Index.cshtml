@@ -1,8 +1,73 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@{
+    ViewData["Title"] = "Home";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+<section class="sp-hero mb-5">
+    <span class="sp-eyebrow">Campus resource booking</span>
+    <h1 class="mb-3">Find a room, lab or piece of gear and book it in seconds.</h1>
+    <p class="mb-4">Spotly shows what's available across campus and keeps every booking conflict free, so you can spend less time hunting for space and more time using it.</p>
+    <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-light btn-lg px-4" asp-controller="Resource" asp-action="Index">Browse resources</a>
+        <a class="btn btn-outline-light btn-lg px-4" href="~/Booking/AddBooking">Book now</a>
+    </div>
+</section>
+
+<section class="mb-5" aria-labelledby="categories-title">
+    <h2 id="categories-title" class="sp-section-title">What can you book?</h2>
+    <div class="row g-3 g-md-4">
+        <div class="col-md-4">
+            <a class="sp-card sp-card-hover sp-card-body d-flex gap-3 text-decoration-none h-100" asp-controller="Resource" asp-action="Index">
+                <partial name="_CategoryIcon" model="ResourceCategory.Room" />
+                <div>
+                    <h3 class="h6 mb-1">Rooms</h3>
+                    <p class="text-muted small mb-0">Study rooms, classrooms and meeting spaces for groups of any size.</p>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-4">
+            <a class="sp-card sp-card-hover sp-card-body d-flex gap-3 text-decoration-none h-100" asp-controller="Resource" asp-action="Index">
+                <partial name="_CategoryIcon" model="ResourceCategory.Lab" />
+                <div>
+                    <h3 class="h6 mb-1">Labs</h3>
+                    <p class="text-muted small mb-0">Computer, chemistry and media labs with the tools you need.</p>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-4">
+            <a class="sp-card sp-card-hover sp-card-body d-flex gap-3 text-decoration-none h-100" asp-controller="Resource" asp-action="Index">
+                <partial name="_CategoryIcon" model="ResourceCategory.Equipment" />
+                <div>
+                    <h3 class="h6 mb-1">Equipment</h3>
+                    <p class="text-muted small mb-0">Projectors, laptops and cameras you can pick up from the IT desk.</p>
+                </div>
+            </a>
+        </div>
+    </div>
+</section>
+
+<section aria-labelledby="how-title">
+    <h2 id="how-title" class="sp-section-title">How it works</h2>
+    <div class="row g-3 g-md-4">
+        <div class="col-md-4">
+            <div class="sp-card sp-card-body h-100">
+                <span class="sp-step-number">1</span>
+                <h3 class="h6">Find a resource</h3>
+                <p class="text-muted small mb-0">Browse the catalogue and check the location, capacity and availability.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="sp-card sp-card-body h-100">
+                <span class="sp-step-number">2</span>
+                <h3 class="h6">Request a time</h3>
+                <p class="text-muted small mb-0">Pick a start and end time. Overlapping bookings are blocked automatically.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="sp-card sp-card-body h-100">
+                <span class="sp-step-number">3</span>
+                <h3 class="h6">Get approved</h3>
+                <p class="text-muted small mb-0">An admin approves your request and you can follow its status in your bookings.</p>
+            </div>
+        </div>
+    </div>
+</section>

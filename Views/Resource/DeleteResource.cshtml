@@ -1,7 +1,16 @@
-﻿@model Resource
-<h3>Delete @Model.Name (@Model.Code)?</h3>
-<p>@Model.Category · @Model.Location</p>
-<form asp-action="Delete" asp-route-id="@Model.ResourceId" method="post">
-    <button type="submit" class="btn btn-danger">Delete</button>
-    <a asp-action="Index" class="btn btn-secondary">Cancel</a>
-</form>
+@model Resource
+@{
+    ViewData["Title"] = $"Delete {Model.Name}";
+}
+
+<div class="sp-card sp-card-body mx-auto" style="max-width: 36rem;">
+    <h1 class="h4">Delete this resource?</h1>
+    <p class="text-muted">This removes <strong>@Model.Name</strong> (<span class="sp-code">@Model.Code</span>) from the catalogue. Resources that still have bookings can&rsquo;t be deleted.</p>
+    <form asp-controller="Resource" asp-action="Delete" asp-route-id="@Model.ResourceId" method="post">
+        <input type="hidden" asp-for="ResourceId" />
+        <div class="sp-form-actions">
+            <a class="btn btn-light" href="~/Resource/@Model.ResourceId">Cancel</a>
+            <button type="submit" class="btn btn-danger">Delete resource</button>
+        </div>
+    </form>
+</div>

@@ -1,0 +1,12 @@
+@* Usage: <partial name="_EmptyState" view-data='new ViewDataDictionary(ViewData) { ["EmptyTitle"] = "...", ["EmptyText"] = "..." }' /> *@
+<div class="sp-card sp-empty">
+    <span class="sp-icon-tile sp-cat-room" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2" /><path d="M16 2v4M8 2v4M3 10h18" /></svg>
+    </span>
+    <h2 class="h5">@ViewData["EmptyTitle"]</h2>
+    <p>@ViewData["EmptyText"]</p>
+    @if (ViewData["EmptyActionText"] is string actionText && ViewData["EmptyActionHref"] is string actionHref)
+    {
+        <a class="btn btn-primary" href="@Url.Content(actionHref)">@actionText</a>
+    }
+</div>

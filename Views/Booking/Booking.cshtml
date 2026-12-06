@@ -1,5 +1,46 @@
-﻿@model Booking
+@model Booking
 @{
-
+    ViewData["Title"] = $"Booking #{Model.BookingId}";
+    var resourceName = Model.Resource?.Name ?? $"Resource #{Model.ResourceId}";
+    var duration = Model.End - Model.Start;
 }
-<h3>Booking</h3>
+
+<nav class="sp-breadcrumb" aria-label="Breadcrumb">
+    <a href="~/Booking">Bookings</a> <span class="text-muted">/</span> <span class="text-muted">#@Model.BookingId</span>
+</nav>
+
+<div class="sp-page-header">
+    <div>
+        <h1>@resourceName</h1>
+        <p>@Model.Start.ToString("dddd, MMMM d, yyyy") &middot; @Model.Start.ToString("h:mm tt") &ndash; @Model.End.ToString("h:mm tt")</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        @if (Model.BlocksSlot)
+        {
+            <a class="btn btn-light" href="~/Booking/@Model.BookingId/UpdateBooking">Edit</a>
+            <a class="btn btn-outline-danger" href="~/Booking/@Model.BookingId/RemoveBooking">Delete</a>
+        }
+    </div>
+</div>
+
+<div class="sp-card sp-card-body" style="max-width: 48rem;">
+    <dl class="sp-details">
+        <dt>Status</dt>
+        <dd><partial name="_StatusBadge" model="Model.Status" /></dd>
+
+        <dt>Resource</dt>
+        <dd><a href="~/Resource/@Model.ResourceId">@resourceName</a></dd>
+
+        <dt>Starts</dt>
+        <dd>@Model.Start.ToString("ddd, MMM d, yyyy h:mm tt")</dd>
+
+        <dt>Ends</dt>
+        <dd>@Model.End.ToString("ddd, MMM d, yyyy h:mm tt")</dd>
+
+        <dt>Duration</dt>
+        <dd>@(duration.TotalMinutes > 0 ? $"{(int)duration.TotalHours} h {duration.Minutes:00} min" : "-")</dd>
+
+        <dt>Requested</dt>
+        <dd>@(Model.CreatedAt == default ? "-" : Model.CreatedAt.ToString("MMM d, yyyy h:mm tt"))</dd>
+    </dl>
+</div>

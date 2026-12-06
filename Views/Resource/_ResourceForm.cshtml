@@ -1,0 +1,37 @@
+@model Resource
+
+<div asp-validation-summary="ModelOnly"></div>
+
+<div class="row g-3">
+    <div class="col-md-8">
+        <label asp-for="Name" class="form-label">Name</label>
+        <input asp-for="Name" class="form-control" placeholder="e.g. Study Room 3" />
+        <span asp-validation-for="Name" class="text-danger"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="Code" class="form-label">Code</label>
+        <input asp-for="Code" class="form-control" placeholder="e.g. B203" />
+        <span asp-validation-for="Code" class="text-danger"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="Category" class="form-label">Category</label>
+        <select asp-for="Category" asp-items="Html.GetEnumSelectList<ResourceCategory>()" class="form-select"></select>
+        <span asp-validation-for="Category" class="text-danger"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="Capacity" class="form-label">Capacity</label>
+        <input asp-for="Capacity" class="form-control" placeholder="Leave empty for equipment" />
+        <span asp-validation-for="Capacity" class="text-danger"></span>
+    </div>
+    <div class="col-12">
+        <label asp-for="Location" class="form-label">Location</label>
+        <input asp-for="Location" class="form-control" placeholder="e.g. Library, 2nd floor" />
+        <span asp-validation-for="Location" class="text-danger"></span>
+    </div>
+    <div class="col-12">
+        <div class="form-check form-switch">
+            <input asp-for="IsActive" class="form-check-input" role="switch" />
+            <label asp-for="IsActive" class="form-check-label">Available for booking</label>
+        </div>
+    </div>
+</div>
