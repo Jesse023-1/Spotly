@@ -1,0 +1,4 @@
+POST https://localhost:7184/api/auth/token
+Content-Type: application/json
+
+{ "email": "member1@spotly.local", "password": "Spotly#Demo2026" }
