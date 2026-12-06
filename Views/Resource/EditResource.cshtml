@@ -16,7 +16,7 @@
     </div>
 </div>
 
-<div class="sp-card sp-card-body" style="max-width: 48rem;">
+<div class="sp-card sp-card-body sp-w-md">
     <form asp-controller="Resource" asp-action="Edit" asp-route-id="@Model.ResourceId" method="post" class="sp-form" novalidate>
         <input type="hidden" asp-for="ResourceId" />
         <partial name="_ResourceForm" model="Model" />

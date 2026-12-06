@@ -22,7 +22,7 @@
     <partial name="_EmptyState" view-data='new ViewDataDictionary(ViewData) {
         ["EmptyTitle"] = "No resources yet",
         ["EmptyText"] = "Rooms, labs and equipment will show up here once they are added.",
-        ["EmptyActionText"] = "Add a resource",
+        ["EmptyActionText"] = User.IsInRole(Roles.Admin) ? "Add a resource" : null,
         ["EmptyActionHref"] = "~/Resource/AddResource" }' />
 }
 else

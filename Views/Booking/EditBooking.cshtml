@@ -17,7 +17,7 @@
     <partial name="_StatusBadge" model="Model.Status" />
 </div>
 
-<div class="sp-card sp-card-body" style="max-width: 48rem;">
+<div class="sp-card sp-card-body sp-w-md">
     <form asp-controller="Booking" asp-action="Edit" asp-route-id="@Model.BookingId" method="post" class="sp-form" novalidate>
         <input type="hidden" asp-for="BookingId" />
         <input type="hidden" asp-for="Status" />

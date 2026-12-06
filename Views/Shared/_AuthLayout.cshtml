@@ -7,7 +7,7 @@
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
-<body>
+<body class="sp-auth-body">
     <main role="main" class="container d-flex flex-column justify-content-center min-vh-100 py-5">
         <div class="text-center mb-4">
             <a class="sp-brand h2 text-decoration-none mb-1" asp-controller="Home" asp-action="Index">
@@ -18,7 +18,7 @@
             </a>
             <p class="text-muted mb-0">Campus resource booking</p>
         </div>
-        <div class="sp-card sp-form mx-auto w-100" style="max-width: 440px;">
+        <div class="sp-card sp-form sp-auth-card mx-auto w-100">
             <div class="card-body p-4">
                 @RenderBody()
             </div>
