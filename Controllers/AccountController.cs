@@ -28,6 +28,10 @@ namespace Spotly.Controllers
         [AllowAnonymous]
         public IActionResult Login(string? returnUrl = null)
         {
+            if (User.Identity?.IsAuthenticated == true)
+            {
+                return RedirectToAction("Index", "Home");
+            }
             return View(new LoginViewModel { ReturnUrl = returnUrl });
         }
 
@@ -77,6 +81,10 @@ namespace Spotly.Controllers
         [AllowAnonymous]
         public IActionResult Register()
         {
+            if (User.Identity?.IsAuthenticated == true)
+            {
+                return RedirectToAction("Index", "Home");
+            }
             return View(new RegisterViewModel());
         }
 

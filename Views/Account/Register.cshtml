@@ -1,10 +1,11 @@
 @model Spotly.Models.Account.RegisterViewModel
 @{
     ViewData["Title"] = "Create an account";
+    Layout = "_AuthLayout";
 }
 
-<div class="row justify-content-center">
-    <div class="col-md-6 col-lg-5">
+<div>
+    <div>
         <h1 class="h3 mb-3">Create an account</h1>
 
         <form asp-action="Register" method="post" novalidate>
