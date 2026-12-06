@@ -1,4 +1,3 @@
-using Microsoft.EntityFrameworkCore;
 using Spotly.Models;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -8,8 +7,6 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllersWithViews();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 
-builder.Services.AddDbContext<BookingContext>(options => options.UseSqlServer(builder.Configuration.GetConnectionString("BookingDB")));
-
 builder.Services.AddOpenApi();
 
 // Only on Azure, where APPLICATIONINSIGHTS_CONNECTION_STRING is set
@@ -18,11 +15,6 @@ if (!string.IsNullOrEmpty(builder.Configuration["APPLICATIONINSIGHTS_CONNECTION_
     builder.Services.AddApplicationInsightsTelemetry();
 }
 var app = builder.Build();
-
-using (var scope = app.Services.CreateScope())
-{
-    scope.ServiceProvider.GetRequiredService<BookingContext>().Database.Migrate();
-}
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
