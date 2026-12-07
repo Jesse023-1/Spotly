@@ -22,9 +22,11 @@
         @if (User.IsInRole(Roles.Admin) && Model.Status == BookingStatus.Pending)
         {
             <form asp-controller="Booking" asp-action="Approve" asp-route-id="@Model.BookingId" method="post" class="d-inline">
+                <input type="hidden" name="fromDetails" value="true" />
                 <button type="submit" class="btn btn-primary">Approve</button>
             </form>
             <form asp-controller="Booking" asp-action="Reject" asp-route-id="@Model.BookingId" method="post" class="d-inline">
+                <input type="hidden" name="fromDetails" value="true" />
                 <button type="submit" class="btn btn-outline-danger">Reject</button>
             </form>
         }
