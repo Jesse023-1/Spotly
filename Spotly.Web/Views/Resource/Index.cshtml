@@ -1,28 +1,77 @@
+@using System.Globalization
 @using Spotly.Auth
-@model IEnumerable<Resource>
+@model ResourceIndexViewModel
 @{
     ViewData["Title"] = "Resources";
-    var resources = Model?.ToList() ?? new List<Resource>();
+    var inv = CultureInfo.InvariantCulture;
+    var resources = Model.Resources;
     var activeCount = resources.Count(r => r.IsActive);
+    var isAdmin = User.IsInRole(Roles.Admin);
+    var dateText = Model.Date?.ToString("dddd, MMMM d", inv);
 }
 
 <div class="sp-page-header">
     <div>
         <h1>Resources</h1>
-        <p>@activeCount of @resources.Count resources available to book.</p>
+        @if (Model.HasFilters)
+        {
+            <p>
+                @resources.Count @(resources.Count == 1 ? "resource matches" : "resources match") your search@(dateText != null ? $", with free time on {dateText}" : "").
+            </p>
+        }
+        else
+        {
+            <p>@activeCount of @resources.Count resources available to book.</p>
+        }
     </div>
-    @if (User.IsInRole(Roles.Admin))
+    @if (isAdmin)
     {
         <a class="btn btn-soft" href="~/Resource/AddResource">+ Add resource</a>
     }
 </div>
 
-@if (resources.Count == 0)
+<form method="get" action="~/Resource" class="sp-card sp-filter-bar" role="search" id="resource-filters">
+    <div class="sp-filter-search">
+        <label class="visually-hidden" for="filter-search">Search</label>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+        <input class="form-control" type="search" id="filter-search" name="search" value="@Model.Search" placeholder="Search by name, code or location" maxlength="100" />
+    </div>
+
+    <label class="visually-hidden" for="filter-category">Category</label>
+    <select class="form-select" id="filter-category" name="category" data-auto-submit>
+        <option value="">All categories</option>
+        @foreach (var category in Enum.GetValues<ResourceCategory>())
+        {
+            <option value="@category" selected="@(Model.Category == category)">@category</option>
+        }
+    </select>
+
+    <label class="visually-hidden" for="filter-date">Free on date</label>
+    <input class="form-control sp-filter-date" type="date" id="filter-date" name="date" value="@Model.Date?.ToString("yyyy-MM-dd", inv)" min="@Model.Today.ToString("yyyy-MM-dd", inv)" title="Only show resources with free time on this day" />
+
+    <button type="submit" class="btn btn-primary">Search</button>
+    @if (Model.HasFilters)
+    {
+        <a class="btn btn-light" href="~/Resource">Clear</a>
+    }
+</form>
+
+@if (resources.Count == 0 && Model.HasFilters)
+{
+    <partial name="_EmptyState" view-data='new ViewDataDictionary(ViewData) {
+        ["EmptyTitle"] = "No resources match your search",
+        ["EmptyText"] = Model.Date != null
+            ? "Nothing matches these filters with free time on that day. Try another date, category or search term."
+            : "Try another search term or category.",
+        ["EmptyActionText"] = "Clear filters",
+        ["EmptyActionHref"] = "~/Resource" }' />
+}
+else if (resources.Count == 0)
 {
     <partial name="_EmptyState" view-data='new ViewDataDictionary(ViewData) {
         ["EmptyTitle"] = "No resources yet",
         ["EmptyText"] = "Rooms, labs and equipment will show up here once they are added.",
-        ["EmptyActionText"] = User.IsInRole(Roles.Admin) ? "Add a resource" : null,
+        ["EmptyActionText"] = isAdmin ? "Add a resource" : null,
         ["EmptyActionHref"] = "~/Resource/AddResource" }' />
 }
 else
@@ -72,4 +121,8 @@ else
             </div>
         }
     </div>
+}
+
+@section Scripts {
+    <script src="~/js/resource-filters.js" asp-append-version="true"></script>
 }
