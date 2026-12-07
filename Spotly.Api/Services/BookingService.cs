@@ -142,24 +142,57 @@ namespace Spotly.Api.Services
 
         public async Task<BookingResult> ApproveAsync(int bookingId)
         {
-            var b = await _db.Bookings.FindAsync(bookingId);
-            if (b == null) return BookingResult.NotFound;
-            var clash = await _db.Bookings.AnyAsync(x => x.ResourceId == b.ResourceId &&
-            x.BookingId != b.BookingId && x.Status == BookingStatus.Approved &&
-            x.Start < b.End && b.Start < x.End);
+            var booking = await _db.Bookings.FindAsync(bookingId);
 
-            if (clash) return BookingResult.Conflict;
-            b.Status = BookingStatus.Approved;
+            if (booking == null)
+            {
+                _logger.LogWarning(
+                    "Approval failed because booking {BookingId} was not found",
+                    bookingId);
+                return BookingResult.NotFound;
+            }
+
+            var clash = await _db.Bookings.AnyAsync(other =>
+                other.ResourceId == booking.ResourceId &&
+                other.BookingId != booking.BookingId &&
+                other.Status == BookingStatus.Approved &&
+                other.Start < booking.End && booking.Start < other.End);
+
+            if (clash)
+            {
+                _logger.LogWarning(
+                    "Approval blocked for booking {BookingId} on resource {ResourceId} because it overlaps an approved booking",
+                    bookingId, booking.ResourceId);
+                return BookingResult.Conflict;
+            }
+
+            booking.Status = BookingStatus.Approved;
             await _db.SaveChangesAsync();
+
+            _logger.LogInformation(
+                "Booking {BookingId} approved for user {UserId} on resource {ResourceId} from {Start} to {End}",
+                bookingId, booking.UserId, booking.ResourceId, booking.Start, booking.End);
             return BookingResult.Ok;
         }
 
         public async Task<BookingResult> RejectAsync(int bookingId)
         {
-            var b = await _db.Bookings.FindAsync(bookingId);
-            if (b == null) return BookingResult.NotFound;
-            b.Status = BookingStatus.Rejected;
+            var booking = await _db.Bookings.FindAsync(bookingId);
+
+            if (booking == null)
+            {
+                _logger.LogWarning(
+                    "Rejection failed because booking {BookingId} was not found",
+                    bookingId);
+                return BookingResult.NotFound;
+            }
+
+            booking.Status = BookingStatus.Rejected;
             await _db.SaveChangesAsync();
+
+            _logger.LogInformation(
+                "Booking {BookingId} rejected for user {UserId} on resource {ResourceId}",
+                bookingId, booking.UserId, booking.ResourceId);
             return BookingResult.Ok;
         }
 
