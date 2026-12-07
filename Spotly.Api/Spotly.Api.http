@@ -116,3 +116,25 @@ Content-Type: application/json
 ### Use the resource Id from the test before this
 DELETE {{host}}/api/admin/resources/15
 Authorization: Bearer {{token}}
+
+### Double booking test, send this one and the next one at the same time
+POST {{host}}/api/bookings
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "resourceId": 4,
+    "start": "2026-12-22T14:00:00",
+    "end": "2026-12-22T15:00:00"
+}
+
+### Double booking test, same slot (one gets 201, the other 409)
+POST {{host}}/api/bookings
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "resourceId": 4,
+    "start": "2026-12-22T14:00:00",
+    "end": "2026-12-22T15:00:00"
+}
