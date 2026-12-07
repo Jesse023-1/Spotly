@@ -1,4 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging.Abstractions;
 using Spotly.Models;
 using Spotly.Shared.Models;
 using System.Data;
@@ -22,8 +23,13 @@ namespace Spotly.Api.Services
 
 
         private readonly BookingContext _db;
+        private readonly ILogger<BookingService> _logger;
 
-        public BookingService(BookingContext db) => _db = db;
+        public BookingService(BookingContext db, ILogger<BookingService>? logger = null)
+        {
+            _db = db;
+            _logger = logger ?? NullLogger<BookingService>.Instance;
+        }
 
         //Two bookings overlap when each starts before the other ends.
         // Touching edges (10:00-11:00 and 11:00-12:00) do NOT overlap.
