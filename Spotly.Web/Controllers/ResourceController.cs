@@ -11,19 +11,30 @@ namespace Spotly.Controllers
     public class ResourceController : Controller
     {
         private readonly IResourceApiClient _api;
+        private readonly IConfiguration _configuration;
 
-        public ResourceController(IResourceApiClient api)
+        public ResourceController(IResourceApiClient api, IConfiguration configuration)
         {
             _api = api;
+            _configuration = configuration;
         }
 
         [HttpGet]
         public async Task<IActionResult> Index(string? search, ResourceCategory? category, DateTime? date)
         {
-            var showInactive = User.IsInRole(Roles.Admin) && string.IsNullOrWhiteSpace(search) && category == null && date == null;
-            return View(showInactive
+            var model = new ResourceIndexViewModel
+            {
+                Search = string.IsNullOrWhiteSpace(search) ? null : search.Trim(),
+                Category = category,
+                Date = date?.Date,
+                Today = CampusTime.Now(_configuration[CampusTime.ConfigKey]).Date
+            };
+
+            model.Resources = User.IsInRole(Roles.Admin) && !model.HasFilters
                 ? await _api.GetAllIncludingInactiveAsync()
-                : await _api.GetAllAsync(search, category, date));
+                : await _api.GetAllAsync(model.Search, model.Category, model.Date);
+
+            return View(model);
         }
 
         [HttpGet("{id:int}")]

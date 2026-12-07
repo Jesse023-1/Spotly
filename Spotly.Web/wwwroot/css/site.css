@@ -989,3 +989,64 @@ a:focus-visible {
 .sp-cal-empty {
   font-style: italic;
 }
+
+.sp-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .6rem;
+  padding: .85rem;
+  margin-bottom: 1.5rem;
+}
+
+.sp-filter-bar .form-control,
+.sp-filter-bar .form-select {
+  background-color: var(--sp-surface);
+  border-color: var(--sp-border);
+  font-size: .9rem;
+}
+
+.sp-filter-bar .form-select {
+  width: auto;
+  min-width: 10rem;
+}
+
+.sp-filter-bar .btn {
+  font-size: .9rem;
+}
+
+.sp-filter-bar .btn-light {
+  border: 1px solid var(--sp-border);
+  background: var(--sp-surface);
+}
+
+.sp-filter-search {
+  position: relative;
+  flex: 1 1 16rem;
+}
+
+.sp-filter-search svg {
+  position: absolute;
+  left: .75rem;
+  top: 50%;
+  width: 1rem;
+  height: 1rem;
+  transform: translateY(-50%);
+  color: var(--sp-muted);
+  pointer-events: none;
+}
+
+.sp-filter-search .form-control {
+  padding-left: 2.25rem;
+}
+
+.sp-filter-date {
+  width: auto;
+}
+
+@media (max-width: 575.98px) {
+  .sp-filter-bar .form-select,
+  .sp-filter-date {
+    flex: 1 1 auto;
+  }
+}

@@ -45,7 +45,7 @@
     <h2 id="categories-title" class="sp-section-title">What can you book?</h2>
     <div class="row g-3 g-md-4">
         <div class="col-md-4">
-            <a class="sp-card sp-card-hover sp-card-body d-flex gap-3 text-decoration-none h-100" asp-controller="Resource" asp-action="Index">
+            <a class="sp-card sp-card-hover sp-card-body d-flex gap-3 text-decoration-none h-100" asp-controller="Resource" asp-action="Index" asp-route-category="Room">
                 <partial name="_CategoryIcon" model="ResourceCategory.Room" />
                 <div>
                     <h3 class="h6 mb-1">Rooms</h3>
@@ -54,7 +54,7 @@
             </a>
         </div>
         <div class="col-md-4">
-            <a class="sp-card sp-card-hover sp-card-body d-flex gap-3 text-decoration-none h-100" asp-controller="Resource" asp-action="Index">
+            <a class="sp-card sp-card-hover sp-card-body d-flex gap-3 text-decoration-none h-100" asp-controller="Resource" asp-action="Index" asp-route-category="Lab">
                 <partial name="_CategoryIcon" model="ResourceCategory.Lab" />
                 <div>
                     <h3 class="h6 mb-1">Labs</h3>
@@ -63,7 +63,7 @@
             </a>
         </div>
         <div class="col-md-4">
-            <a class="sp-card sp-card-hover sp-card-body d-flex gap-3 text-decoration-none h-100" asp-controller="Resource" asp-action="Index">
+            <a class="sp-card sp-card-hover sp-card-body d-flex gap-3 text-decoration-none h-100" asp-controller="Resource" asp-action="Index" asp-route-category="Equipment">
                 <partial name="_CategoryIcon" model="ResourceCategory.Equipment" />
                 <div>
                     <h3 class="h6 mb-1">Equipment</h3>
@@ -81,7 +81,7 @@
             <div class="sp-card sp-card-body h-100">
                 <span class="sp-step-number">1</span>
                 <h3 class="h6">Find a resource</h3>
-                <p class="text-muted small mb-0">Search by name or type and check each resource&rsquo;s location and capacity.</p>
+                <p class="text-muted small mb-0">Search by name or type, pick a day to see what&rsquo;s free, and check each resource&rsquo;s location and capacity.</p>
             </div>
         </div>
         <div class="col-md-4">
