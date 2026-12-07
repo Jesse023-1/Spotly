@@ -126,7 +126,10 @@ namespace Spotly.Api.Controllers
                     Forbid(),
 
                 BookingResult.TooLate =>
-                    Conflict("Bookings can only be cancelled 24h in advance"),
+                    Conflict("Bookings can only be cancelled 24 hours or more before they start."),
+
+                BookingResult.Invalid =>
+                    Conflict("This booking is already cancelled or rejected."),
 
                 _ => StatusCode(500)
             };

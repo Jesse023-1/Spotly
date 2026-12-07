@@ -118,8 +118,7 @@ namespace Spotly.Controllers
                     TempData["Error"] = "You can only cancel your own bookings.";
                     break;
                 case HttpStatusCode.Conflict:
-                    TempData["Error"] = "Bookings can only be cancelled 24h in advance.";
-                    break;
+                    TempData["Error"] = await ApiErrors.ReadMessageAsync(response, "This booking can't be cancelled."); break;
                 default:
                     TempData["Error"] = await ApiErrors.ReadMessageAsync(response, "The booking could not be cancelled.");
                     break;
