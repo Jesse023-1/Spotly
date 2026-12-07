@@ -1,4 +1,5 @@
 @model Booking
+@inject IConfiguration Configuration
 @{
     ViewData["Title"] = "Book a resource";
     var booking = Model ?? new Booking();
@@ -9,7 +10,8 @@
     if (booking.Start == default)
     {
         // Suggest the next full hour, lasting one hour.
-        var nextHour = DateTime.Now.Date.AddHours(DateTime.Now.Hour + 1);
+        var now = CampusTime.Now(Configuration[CampusTime.ConfigKey]);
+        var nextHour = now.Date.AddHours(now.Hour + 1);
         booking.Start = nextHour;
         booking.End = nextHour.AddHours(1);
     }

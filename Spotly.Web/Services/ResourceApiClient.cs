@@ -6,6 +6,7 @@ namespace Spotly.Services
     public interface IResourceApiClient
     {
         Task<List<Resource>> GetAllAsync(string? search = null, ResourceCategory? category = null, DateTime? date = null);
+        Task<List<Resource>> GetAllIncludingInactiveAsync();
         Task<Resource?> GetAsync(int id);
         Task<HttpResponseMessage> CreateAsync(Resource resource);
         Task<HttpResponseMessage> UpdateAsync(Resource resource);
@@ -31,6 +32,9 @@ namespace Spotly.Services
             var url = query.Count == 0 ? "api/resources" : $"api/resources?{string.Join("&", query)}";
             return await _http.GetFromJsonAsync<List<Resource>>(url) ?? new List<Resource>();
         }
+
+        public async Task<List<Resource>> GetAllIncludingInactiveAsync() =>
+            await _http.GetFromJsonAsync<List<Resource>>("api/admin/resources") ?? new List<Resource>();
 
         public async Task<Resource?> GetAsync(int id)
         {

@@ -50,7 +50,7 @@ namespace Spotly.Api.Services
                     return (BookingResult.Conflict, null);
 
                 booking.Status = BookingStatus.Pending;
-                booking.CreatedAt = DateTime.UtcNow;
+                if (booking.CreatedAt == default) booking.CreatedAt = DateTime.UtcNow;
                 _db.Bookings.Add(booking);
                 await _db.SaveChangesAsync();
                 await tx.CommitAsync();

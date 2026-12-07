@@ -18,6 +18,15 @@ namespace Spotly.Api.Controllers
             _db = db;
         }
 
+        [HttpGet]
+        public async Task<ActionResult<List<Resource>>> GetAll()
+        {
+            return await _db.Resources
+                .OrderByDescending(r => r.IsActive)
+                .ThenBy(r => r.Name)
+                .ToListAsync();
+        }
+
         // POST: api/admin/resources
         [HttpPost]
         public async Task<ActionResult<Resource>> Create(Resource resource)

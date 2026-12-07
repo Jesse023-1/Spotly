@@ -15,14 +15,19 @@ namespace Spotly.Api.Controllers
     {
         private readonly IBookingService _bookingService;
         private readonly BookingContext _db;
+        private readonly IConfiguration _configuration;
 
         public BookingsController(
             IBookingService bookingService,
-            BookingContext db)
+            BookingContext db,
+            IConfiguration configuration)
         {
             _bookingService = bookingService;
             _db = db;
+            _configuration = configuration;
         }
+
+        private DateTime CampusNow => CampusTime.Now(_configuration[CampusTime.ConfigKey]);
 
         // POST: api/bookings
         [HttpPost]
@@ -36,6 +41,7 @@ namespace Spotly.Api.Controllers
             booking.BookingId = 0;
             booking.UserId = userId;
             booking.Resource = null;
+            booking.CreatedAt = CampusNow;
 
             var (result, createdBooking) =
                 await _bookingService.CreateAsync(booking);
@@ -107,7 +113,7 @@ namespace Spotly.Api.Controllers
                 return Unauthorized();
 
             var result = await _bookingService.CancelAsync(
-                id, userId, DateTime.UtcNow);
+                id, userId, CampusNow);
 
             return result switch
             {

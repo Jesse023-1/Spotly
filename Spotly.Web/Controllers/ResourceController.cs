@@ -20,7 +20,10 @@ namespace Spotly.Controllers
         [HttpGet]
         public async Task<IActionResult> Index(string? search, ResourceCategory? category, DateTime? date)
         {
-            return View(await _api.GetAllAsync(search, category, date));
+            var showInactive = User.IsInRole(Roles.Admin) && string.IsNullOrWhiteSpace(search) && category == null && date == null;
+            return View(showInactive
+                ? await _api.GetAllIncludingInactiveAsync()
+                : await _api.GetAllAsync(search, category, date));
         }
 
         [HttpGet("{id:int}")]
