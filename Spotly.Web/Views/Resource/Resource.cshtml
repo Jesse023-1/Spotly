@@ -22,10 +22,6 @@
             <a class="btn btn-light" href="~/Resource/@Model.ResourceId/UpdateResource">Edit</a>
             <a class="btn btn-outline-danger" href="~/Resource/@Model.ResourceId/RemoveResource">Delete</a>
         }
-        @if (Model.IsActive)
-        {
-            <a class="btn btn-primary" href="~/Booking/AddBooking?resourceId=@Model.ResourceId">Book this resource</a>
-        }
     </div>
 </div>
 
