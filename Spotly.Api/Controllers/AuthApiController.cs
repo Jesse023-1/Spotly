@@ -54,6 +54,37 @@ namespace Spotly.Controllers.Api
             return Ok(new TokenResponse(token.Token, "Bearer", token.ExpiresAtUtc, user.Id, user.Email ?? string.Empty, roles));
         }
 
+        [HttpPost("register")]
+        [AllowAnonymous]
+        [ProducesResponseType<TokenResponse>(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        public async Task<IActionResult> Register([FromBody] RegisterRequest request)
+        {
+            var user = new ApplicationUser
+            {
+                UserName = request.Email,
+                Email = request.Email,
+                FullName = request.FullName,
+            };
+
+            var result = await _userManager.CreateAsync(user, request.Password);
+            if (!result.Succeeded)
+            {
+                foreach (var error in result.Errors)
+                {
+                    ModelState.AddModelError(string.Empty, error.Description);
+                }
+                return ValidationProblem(ModelState);
+            }
+
+            await _userManager.AddToRoleAsync(user, Roles.Member);
+            _logger.LogInformation("New member registered: {UserId}", user.Id);
+
+            var roles = await _userManager.GetRolesAsync(user);
+            var token = _tokenService.CreateToken(user, roles);
+            return Ok(new TokenResponse(token.Token, "Bearer", token.ExpiresAtUtc, user.Id, user.Email ?? string.Empty, roles));
+        }
+
         [HttpGet("me")]
         [Authorize(Policy = Policies.MemberOrAdmin)]
         public IActionResult Me()

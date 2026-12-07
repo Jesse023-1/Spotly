@@ -1,6 +1,8 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
+using Spotly.Auth;
 using Spotly.Models;
 using Spotly.Api.Services;
 
@@ -8,6 +10,7 @@ namespace Spotly.Api.Controllers
 {
     [ApiController]
     [Route("api/bookings")]
+    [Authorize(Policy = Policies.MemberOrAdmin)]
     public class BookingsController : ControllerBase
     {
         private readonly IBookingService _bookingService;
@@ -71,6 +74,27 @@ namespace Spotly.Api.Controllers
                 .ToListAsync();
 
             return Ok(bookings);
+        }
+
+        [HttpGet("{id:int}")]
+        public async Task<IActionResult> GetOne(int id)
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+            if (userId == null)
+                return Unauthorized();
+
+            var booking = await _db.Bookings
+                .Include(b => b.Resource)
+                .SingleOrDefaultAsync(b => b.BookingId == id);
+
+            if (booking == null)
+                return NotFound();
+
+            if (booking.UserId != userId && !User.IsInRole(Roles.Admin))
+                return Forbid();
+
+            return Ok(booking);
         }
 
         // DELETE: api/bookings/{id}

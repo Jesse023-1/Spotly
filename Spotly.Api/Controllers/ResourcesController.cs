@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Spotly.Models;
@@ -7,6 +7,7 @@ namespace Spotly.Api.Controllers
 {
     [Route("api/resources")]
     [ApiController]
+    [AllowAnonymous]
     public class ResourcesController : ControllerBase
     {
         private readonly BookingContext _db;

@@ -1,11 +1,14 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Spotly.Auth;
 using Spotly.Models;
 using Spotly.Api.Services;
 
 namespace Spotly.Api.Controllers
 {
     [ApiController]
+    [Authorize(Policy = Policies.AdminOnly)]
     [Route("api/admin")]
     public class AdminBookingsController : ControllerBase
     {
