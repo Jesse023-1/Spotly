@@ -48,7 +48,6 @@ namespace Spotly.Models
             SeedData(modelBuilder);
         }
 
-        // 12 resources + 10 bookings = 22 seed records
         private static void SeedData(ModelBuilder modelBuilder)
         {
             modelBuilder.Entity<Resource>().HasData(
@@ -63,7 +62,17 @@ namespace Spotly.Models
                 new Resource { ResourceId = 9, Name = "Laptop Dell Latitude", Code = "LAP-01", Category = ResourceCategory.Equipment, Location = "IT desk", IsActive = true },
                 new Resource { ResourceId = 10, Name = "Laptop MacBook Air", Code = "LAP-02", Category = ResourceCategory.Equipment, Location = "IT desk", IsActive = true },
                 new Resource { ResourceId = 11, Name = "Camera Canon EOS", Code = "CAM-01", Category = ResourceCategory.Equipment, Location = "Media Lab", IsActive = true },
-                new Resource { ResourceId = 12, Name = "Conference Room", Code = "D300", Category = ResourceCategory.Room, Location = "Building D, 3rd floor", Capacity = 12, IsActive = false }
+                new Resource { ResourceId = 12, Name = "Conference Room", Code = "D300", Category = ResourceCategory.Room, Location = "Building D, 3rd floor", Capacity = 12, IsActive = false },
+                                new Resource { ResourceId = 13, Name = "Physics Lab", Code = "C120", Category = ResourceCategory.Lab, Location = "Building C, 1st floor", Capacity = 24, IsActive = true },
+                new Resource { ResourceId = 14, Name = "Biology Lab", Code = "C130", Category = ResourceCategory.Lab, Location = "Building C, 1st floor", Capacity = 24, IsActive = true },
+                new Resource { ResourceId = 15, Name = "Networking Lab", Code = "A201", Category = ResourceCategory.Lab, Location = "Building A, 2nd floor", Capacity = 20, IsActive = true },
+                new Resource { ResourceId = 16, Name = "Study Room 3", Code = "B203", Category = ResourceCategory.Room, Location = "Library, 2nd floor", Capacity = 4, IsActive = true },
+                new Resource { ResourceId = 17, Name = "Seminar Room", Code = "D210", Category = ResourceCategory.Room, Location = "Building D, 2nd floor", Capacity = 40, IsActive = true },
+                new Resource { ResourceId = 18, Name = "Lecture Hall", Code = "E100", Category = ResourceCategory.Room, Location = "Building E, ground floor", Capacity = 120, IsActive = true },
+                new Resource { ResourceId = 19, Name = "Podcast Studio", Code = "C220", Category = ResourceCategory.Room, Location = "Building C, 2nd floor", Capacity = 4, IsActive = true },
+                new Resource { ResourceId = 20, Name = "Document Camera", Code = "DOC-01", Category = ResourceCategory.Equipment, Location = "IT desk", IsActive = true },
+                new Resource { ResourceId = 21, Name = "Microphone Kit", Code = "MIC-01", Category = ResourceCategory.Equipment, Location = "Media Lab", IsActive = true },
+                new Resource { ResourceId = 22, Name = "VR Headset Meta Quest", Code = "VR-01", Category = ResourceCategory.Equipment, Location = "IT desk", IsActive = true }
             );
 
             var created = new DateTime(2026, 12, 1, 9, 0, 0);
