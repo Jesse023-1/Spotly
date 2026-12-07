@@ -1,4 +1,5 @@
 ﻿using System.Net;
+using System.Net.Http.Json;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Spotly.Auth;
@@ -77,7 +78,12 @@ namespace Spotly.Controllers
             }
             else
             {
-                TempData["Success"] = "Booking requested. It stays pending until an admin approves it.";
+                var created = await response.Content.ReadFromJsonAsync<Booking>();
+                TempData["Success"] = "Booking request sent! It's pending until an admin approves it.";
+                if (created != null && created.BookingId > 0)
+                {
+                    SetSuccessLink(created.BookingId, $"View booking #{created.BookingId}");
+                }
                 return RedirectToAction("Index");
             }
 
@@ -118,7 +124,8 @@ namespace Spotly.Controllers
                     TempData["Error"] = "You can only cancel your own bookings.";
                     break;
                 case HttpStatusCode.Conflict:
-                    TempData["Error"] = await ApiErrors.ReadMessageAsync(response, "This booking can't be cancelled."); break;
+                    TempData["Error"] = await ApiErrors.ReadMessageAsync(response, "This booking can't be cancelled.");
+                    break;
                 default:
                     TempData["Error"] = await ApiErrors.ReadMessageAsync(response, "The booking could not be cancelled.");
                     break;
@@ -129,7 +136,7 @@ namespace Spotly.Controllers
         [HttpPost("{id:int}/Approve")]
         [Authorize(Policy = Policies.AdminOnly)]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Approve(int id)
+        public async Task<IActionResult> Approve(int id, bool fromDetails = false)
         {
             using var response = await _bookings.ApproveAsync(id);
             switch (response.StatusCode)
@@ -137,6 +144,10 @@ namespace Spotly.Controllers
                 case HttpStatusCode.NoContent:
                 case HttpStatusCode.OK:
                     TempData["Success"] = $"Booking #{id} was approved.";
+                    if (!fromDetails)
+                    {
+                        SetSuccessLink(id, "View booking");
+                    }
                     break;
                 case HttpStatusCode.NotFound:
                     return NotFound();
@@ -147,13 +158,13 @@ namespace Spotly.Controllers
                     TempData["Error"] = await ApiErrors.ReadMessageAsync(response, "The booking could not be approved.");
                     break;
             }
-            return RedirectToAction("Index");
+            return fromDetails ? RedirectToAction("Booking", new { id }) : RedirectToAction("Index");
         }
 
         [HttpPost("{id:int}/Reject")]
         [Authorize(Policy = Policies.AdminOnly)]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Reject(int id)
+        public async Task<IActionResult> Reject(int id, bool fromDetails = false)
         {
             using var response = await _bookings.RejectAsync(id);
             switch (response.StatusCode)
@@ -161,6 +172,10 @@ namespace Spotly.Controllers
                 case HttpStatusCode.NoContent:
                 case HttpStatusCode.OK:
                     TempData["Success"] = $"Booking #{id} was rejected.";
+                    if (!fromDetails)
+                    {
+                        SetSuccessLink(id, "View booking");
+                    }
                     break;
                 case HttpStatusCode.NotFound:
                     return NotFound();
@@ -168,7 +183,13 @@ namespace Spotly.Controllers
                     TempData["Error"] = await ApiErrors.ReadMessageAsync(response, "The booking could not be rejected.");
                     break;
             }
-            return RedirectToAction("Index");
+            return fromDetails ? RedirectToAction("Booking", new { id }) : RedirectToAction("Index");
+        }
+
+        private void SetSuccessLink(int bookingId, string text)
+        {
+            TempData["SuccessLinkUrl"] = Url.Action("Booking", new { id = bookingId });
+            TempData["SuccessLinkText"] = text;
         }
 
         private async Task LoadResourcesAsync()

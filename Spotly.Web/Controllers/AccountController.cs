@@ -65,6 +65,7 @@ namespace Spotly.Controllers
 
             await SignInWithApiTokenAsync(token, model.RememberMe);
             _logger.LogInformation("User {UserId} logged in", token.UserId);
+            TempData["Success"] = "Welcome back! You're logged in.";
 
             if (!string.IsNullOrEmpty(model.ReturnUrl) && Url.IsLocalUrl(model.ReturnUrl))
             {
@@ -131,6 +132,9 @@ namespace Spotly.Controllers
                 _logger.LogInformation("New member registered: {UserId}", token.UserId);
                 await SignInWithApiTokenAsync(token, isPersistent: false);
             }
+            TempData["Success"] = "Welcome to Spotly! Your account is ready, so you can start booking.";
+            TempData["SuccessLinkUrl"] = Url.Content("~/Resource");
+            TempData["SuccessLinkText"] = "Browse resources";
             return RedirectToAction("Index", "Home");
         }
 
@@ -139,6 +143,7 @@ namespace Spotly.Controllers
         public async Task<IActionResult> Logout()
         {
             await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+            TempData["Success"] = "You've been logged out.";
             return RedirectToAction("Index", "Home");
         }
 
