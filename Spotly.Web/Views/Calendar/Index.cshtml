@@ -1,0 +1,180 @@
+@using System.Globalization
+@model CalendarViewModel
+@{
+    ViewData["Title"] = "Booking calendar";
+    var inv = CultureInfo.InvariantCulture;
+    var hours = Enumerable.Range(Model.StartHour, Model.EndHour - Model.StartHour).ToList();
+    var gridHeight = hours.Count * CalendarViewModel.HourHeight;
+    var periodName = Model.IsMonth ? "month" : "week";
+
+    string CalUrl(bool month, DateTime date) => Url.Action("Index", "Calendar", new
+    {
+        view = month ? "month" : "week",
+        date = date.ToString("yyyy-MM-dd", inv),
+        category = Model.Category,
+        resourceId = Model.ResourceId
+    })!;
+
+    string Num(double value) => value.ToString("0.##", inv);
+
+    string ShortName(string? name)
+    {
+        if (string.IsNullOrWhiteSpace(name)) return string.Empty;
+        if (name.Contains('@')) return name.Split('@')[0];
+        var parts = name.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        return parts.Length > 1 ? $"{parts[0]} {parts[^1][0]}." : parts[0];
+    }
+
+    string TimeRange(DateTime start, DateTime end) =>
+        start.ToString("tt") == end.ToString("tt")
+            ? $"{start:h:mm}–{end:h:mm tt}"
+            : $"{start:h:mm tt}–{end:h:mm tt}";
+
+    string StatusClass(CalendarBooking booking) =>
+        booking.Status == BookingStatus.Approved ? "is-approved" : "is-pending";
+
+    string Label(CalendarBooking booking) =>
+        Model.IsAdmin && !string.IsNullOrEmpty(booking.UserName)
+            ? $"{TimeRange(booking.Start, booking.End)} · {ShortName(booking.UserName)}"
+            : TimeRange(booking.Start, booking.End);
+
+    string Tooltip(CalendarBooking booking) =>
+        $"{booking.ResourceName} ({booking.ResourceCode}), {booking.Start:ddd MMM d, h:mm tt} – {booking.End:ddd MMM d, h:mm tt}, {booking.Status}"
+        + (Model.IsAdmin && !string.IsNullOrEmpty(booking.UserName) ? $", {booking.UserName}" : string.Empty);
+}
+
+<div class="sp-page-header">
+    <div>
+        <h1>Booking calendar</h1>
+        <p>
+            @(Model.IsAdmin
+                ? "Approved and pending bookings for every resource. Click a booking to see its details."
+                : "Your approved and pending bookings. Click a booking to see its details.")
+        </p>
+    </div>
+</div>
+
+<form method="get" action="~/Calendar" class="sp-cal-toolbar" id="calendar-filters">
+    <input type="hidden" name="view" value="@periodName" />
+    <input type="hidden" name="date" value="@Model.Date.ToString("yyyy-MM-dd", inv)" />
+
+    <label class="visually-hidden" for="cal-category">Category</label>
+    <select class="form-select" id="cal-category" name="category" data-cal-category>
+        <option value="">All categories</option>
+        @foreach (var category in Enum.GetValues<ResourceCategory>())
+        {
+            <option value="@category" selected="@(Model.Category == category)">@category</option>
+        }
+    </select>
+
+    <label class="visually-hidden" for="cal-resource">Resource</label>
+    <select class="form-select" id="cal-resource" name="resourceId" data-cal-resource>
+        <option value="">All resources</option>
+        @foreach (var resource in Model.Resources.OrderBy(r => r.Name))
+        {
+            <option value="@resource.ResourceId" selected="@(Model.ResourceId == resource.ResourceId)">@resource.Name (@resource.Code)</option>
+        }
+    </select>
+
+    <noscript><button type="submit" class="btn btn-light">Apply</button></noscript>
+
+    <div class="sp-cal-toggle" role="group" aria-label="Calendar view">
+        <a class="@(Model.IsMonth ? "" : "active")" href="@CalUrl(false, Model.Date)" aria-current="@(Model.IsMonth ? null : "true")">Week</a>
+        <a class="@(Model.IsMonth ? "active" : "")" href="@CalUrl(true, Model.Date)" aria-current="@(Model.IsMonth ? "true" : null)">Month</a>
+    </div>
+
+    <div class="sp-cal-nav">
+        <a class="btn btn-light" href="@CalUrl(Model.IsMonth, Model.Previous)" aria-label="Previous @periodName">&lsaquo;</a>
+        <h2 class="sp-cal-title">@Model.Title</h2>
+        <a class="btn btn-light" href="@CalUrl(Model.IsMonth, Model.Next)" aria-label="Next @periodName">&rsaquo;</a>
+    </div>
+
+    <a class="btn btn-light" href="@CalUrl(Model.IsMonth, Model.Today)">Today</a>
+</form>
+
+@if (!Model.IsMonth)
+{
+    <div class="sp-cal-scroll">
+        <div class="sp-cal sp-card">
+            <div class="sp-cal-row sp-cal-head">
+                <div class="sp-cal-corner"></div>
+                @foreach (var day in Model.Days)
+                {
+                    <div class="sp-cal-dayhead @(day.IsToday ? "is-today" : "")">
+                        <span>@day.Date.ToString("ddd").ToUpperInvariant()</span>
+                        <strong>@day.Date.Day</strong>
+                    </div>
+                }
+            </div>
+            <div class="sp-cal-row sp-cal-body" style="height: @(gridHeight)px">
+                <div class="sp-cal-times">
+                    @foreach (var hour in hours)
+                    {
+                        <div class="sp-cal-time">@DateTime.Today.AddHours(hour).ToString("h tt")</div>
+                    }
+                </div>
+                @foreach (var day in Model.Days)
+                {
+                    <div class="sp-cal-col @(day.IsToday ? "is-today" : "")">
+                        @foreach (var block in day.Blocks)
+                        {
+                            var width = 100.0 / block.Lanes;
+                            <a class="sp-cal-block @StatusClass(block.Booking)" href="~/Booking/@block.Booking.BookingId" title="@Tooltip(block.Booking)"
+                               style="top: @(Num(Model.TopOf(block, day.Date)))px; height: @(Num(Model.HeightOf(block)))px; left: calc(@(Num(width * block.Lane))% + 4px); width: calc(@(Num(width))% - 8px)">
+                                <strong>@block.Booking.ResourceName</strong>
+                                <span>@Label(block.Booking)</span>
+                            </a>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <div class="sp-cal-scroll">
+        <div class="sp-cal sp-cal-month sp-card">
+            <div class="sp-cal-month-head">
+                @foreach (var day in Model.Days.Take(7))
+                {
+                    <div>@day.Date.ToString("ddd").ToUpperInvariant()</div>
+                }
+            </div>
+            <div class="sp-cal-month-grid">
+                @foreach (var day in Model.Days)
+                {
+                    var shown = day.Blocks.Take(3).ToList();
+                    <div class="sp-cal-cell @(day.InRange ? "" : "is-out") @(day.IsToday ? "is-today" : "")">
+                        <a class="sp-cal-date" href="@CalUrl(false, day.Date)" aria-label="Week of @day.Date.ToString("MMMM d")">@day.Date.Day</a>
+                        @foreach (var block in shown)
+                        {
+                            <a class="sp-cal-chip @StatusClass(block.Booking)" href="~/Booking/@block.Booking.BookingId" title="@Tooltip(block.Booking)">
+                                <span class="sp-cal-chip-time">@block.Start.ToString("h:mm tt")</span>
+                                @block.Booking.ResourceName
+                            </a>
+                        }
+                        @if (day.Blocks.Count > shown.Count)
+                        {
+                            <a class="sp-cal-more" href="@CalUrl(false, day.Date)">+@(day.Blocks.Count - shown.Count) more</a>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+}
+
+<div class="sp-cal-legend">
+    <span><i class="sp-cal-swatch is-approved"></i>Approved</span>
+    <span><i class="sp-cal-swatch is-pending"></i>Pending (waiting for admin)</span>
+    <span>Rejected and cancelled bookings are hidden</span>
+    @if (Model.Bookings.Count == 0)
+    {
+        <span class="sp-cal-empty">No bookings this @periodName.</span>
+    }
+</div>
+
+@section Scripts {
+    <script src="~/js/calendar.js" asp-append-version="true"></script>
+}

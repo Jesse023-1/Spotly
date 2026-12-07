@@ -81,6 +81,26 @@ namespace Spotly.Api.Controllers
             return Ok(bookings);
         }
 
+        // GET: api/bookings/calendar?from=&to=
+        [HttpGet("calendar")]
+        public async Task<IActionResult> Calendar(DateTime from, DateTime to, int? resourceId, ResourceCategory? category)
+        {
+            var userId = User.GetUserId();
+
+            if (userId == null)
+                return Unauthorized();
+
+            if (to <= from || (to - from).TotalDays > 62)
+                return BadRequest("Invalid date range.");
+
+            var ownerId = User.IsInRole(Roles.Admin) ? null : userId;
+
+            var bookings = await _bookingService.GetCalendarAsync(
+                from, to, ownerId, resourceId, category);
+
+            return Ok(bookings);
+        }
+
         [HttpGet("{id:int}")]
         public async Task<IActionResult> GetOne(int id)
         {

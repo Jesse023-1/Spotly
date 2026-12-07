@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Net;
 using System.Net.Http.Json;
 using Spotly.Models;
@@ -13,7 +14,7 @@ namespace Spotly.Services
         Task<List<Booking>> GetAllAsync(BookingStatus? status = null);
         Task<HttpResponseMessage> ApproveAsync(int id);
         Task<HttpResponseMessage> RejectAsync(int id);
-        Task<List<Booking>> GetCalendarAsync(DateTime from, DateTime to);
+        Task<List<CalendarBooking>> GetCalendarAsync(DateTime from, DateTime to, int? resourceId = null, ResourceCategory? category = null);
     }
 
     public class BookingApiClient : IBookingApiClient
@@ -57,7 +58,12 @@ namespace Spotly.Services
         public Task<HttpResponseMessage> RejectAsync(int id) =>
             _http.PostAsync($"api/admin/bookings/{id}/reject", null);
 
-        public async Task<List<Booking>> GetCalendarAsync(DateTime from, DateTime to) =>
-            await _http.GetFromJsonAsync<List<Booking>>($"api/admin/calendar?from={from:yyyy-MM-ddTHH:mm:ss}&to={to:yyyy-MM-ddTHH:mm:ss}") ?? new List<Booking>();
+        public async Task<List<CalendarBooking>> GetCalendarAsync(DateTime from, DateTime to, int? resourceId = null, ResourceCategory? category = null)
+        {
+            var url = $"api/bookings/calendar?from={from.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}&to={to.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}";
+            if (resourceId != null) url += $"&resourceId={resourceId}";
+            if (category != null) url += $"&category={category}";
+            return await _http.GetFromJsonAsync<List<CalendarBooking>>(url) ?? new List<CalendarBooking>();
+        }
     }
 }

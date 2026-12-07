@@ -15,6 +15,7 @@ namespace Spotly.Api.Services
         Task<BookingResult> CancelAsync(int bookingId, string userId, DateTime now);
         Task<BookingResult> ApproveAsync(int bookingId);
         Task<BookingResult> RejectAsync(int bookingId);
+        Task<List<CalendarBooking>> GetCalendarAsync(DateTime from, DateTime to, string? userId, int? resourceId = null, ResourceCategory? category = null);
     }
     public class BookingService: IBookingService
     {
@@ -96,6 +97,34 @@ namespace Spotly.Api.Services
             b.Status = BookingStatus.Rejected;
             await _db.SaveChangesAsync();
             return BookingResult.Ok;
+        }
+
+        public async Task<List<CalendarBooking>> GetCalendarAsync(DateTime from, DateTime to, string? userId, int? resourceId = null, ResourceCategory? category = null)
+        {
+            var q = _db.Bookings.Where(b =>
+                (b.Status == BookingStatus.Pending || b.Status == BookingStatus.Approved) &&
+                b.Start < to && from < b.End);
+
+            if (userId != null) q = q.Where(b => b.UserId == userId);
+            if (resourceId != null) q = q.Where(b => b.ResourceId == resourceId);
+            if (category != null) q = q.Where(b => b.Resource!.Category == category);
+
+            return await q
+                .OrderBy(b => b.Start)
+                .Select(b => new CalendarBooking
+                {
+                    BookingId = b.BookingId,
+                    ResourceId = b.ResourceId,
+                    ResourceName = b.Resource!.Name,
+                    ResourceCode = b.Resource!.Code,
+                    Category = b.Resource!.Category,
+                    UserId = b.UserId,
+                    UserName = _db.Users.Where(u => u.Id == b.UserId).Select(u => u.FullName ?? u.Email).FirstOrDefault(),
+                    Start = b.Start,
+                    End = b.End,
+                    Status = b.Status
+                })
+                .ToListAsync();
         }
     }
 }
