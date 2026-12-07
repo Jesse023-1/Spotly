@@ -1,9 +1,9 @@
-﻿using Microsoft.AspNetCore.Authorization;
+﻿using System.Net;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Spotly.Auth;
 using Spotly.Models;
-
-// For more information on enabling Web API for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+using Spotly.Services;
 
 namespace Spotly.Controllers
 {
@@ -11,106 +11,170 @@ namespace Spotly.Controllers
     [Authorize(Policy = Policies.MemberOrAdmin)]
     public class BookingController : Controller
     {
-        private readonly BookingContext _context;
+        private readonly IBookingApiClient _bookings;
+        private readonly IResourceApiClient _resources;
 
-        public BookingController(BookingContext context)
+        public BookingController(IBookingApiClient bookings, IResourceApiClient resources)
         {
-            _context = context;
+            _bookings = bookings;
+            _resources = resources;
         }
 
-
         [HttpGet]
-        public IActionResult Index()
+        public async Task<IActionResult> Index(BookingStatus? status)
         {
-            var bookings = _context.Bookings.ToList();
+            var bookings = User.IsInRole(Roles.Admin)
+                ? await _bookings.GetAllAsync(status)
+                : await _bookings.GetMineAsync();
             return View(bookings);
         }
 
-        [HttpGet("{id}")]
-        public IActionResult Booking(int id)
+        [HttpGet("{id:int}")]
+        public async Task<IActionResult> Booking(int id)
         {
-            var booking = _context.Bookings
-                .SingleOrDefault(b => b.BookingId == id);
-
+            var booking = await _bookings.GetAsync(id);
             if (booking == null)
             {
                 return NotFound();
             }
-
             return View("Booking", booking);
         }
 
         [HttpGet("AddBooking")]
-        public IActionResult Add()
+        public async Task<IActionResult> Add()
         {
+            await LoadResourcesAsync();
             return View("AddBooking");
         }
 
-        // POST api/<BookingController>
         [HttpPost("AddBooking")]
-        public IActionResult Add(Booking booking)
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Add(Booking booking)
         {
-            if (ModelState.IsValid)
+            booking.BookingId = 0;
+            booking.UserId = User.GetUserId() ?? string.Empty;
+            ModelState.Remove(nameof(Models.Booking.UserId));
+
+            if (booking.End <= booking.Start)
             {
-                _context.Bookings.Add(booking);
-                _context.SaveChanges();
-                return RedirectToAction("Index");
+                ModelState.AddModelError(nameof(Models.Booking.End), "The end time must be after the start time.");
+            }
+
+            if (!ModelState.IsValid)
+            {
+                await LoadResourcesAsync();
+                return View("AddBooking", booking);
+            }
+
+            using var response = await _bookings.CreateAsync(booking);
+            if (response.StatusCode == HttpStatusCode.Conflict)
+            {
+                ModelState.AddModelError(string.Empty, "This slot is already taken. Pick another time or another resource.");
+            }
+            else if (!response.IsSuccessStatusCode)
+            {
+                await ApiErrors.AddToModelStateAsync(response, ModelState, "The booking could not be created.");
             }
             else
             {
-                return View("AddBooking", booking);
+                TempData["Success"] = "Booking requested. It stays pending until an admin approves it.";
+                return RedirectToAction("Index");
             }
+
+            await LoadResourcesAsync();
+            return View("AddBooking", booking);
         }
 
-        [HttpGet("{id}/UpdateBooking")]
-        public IActionResult EditBooking(int id)
+        [HttpGet("{id:int}/RemoveBooking")]
+        public async Task<IActionResult> Delete(int id)
         {
-
-            Booking? booking = _context.Bookings.Where(m => m.BookingId == id).SingleOrDefault();
-
+            var booking = await _bookings.GetAsync(id);
             if (booking == null)
             {
                 return NotFound();
             }
-            return View(booking);
-        }
-
-        [HttpPost("{id}/UpdateBooking")]
-        public IActionResult Edit(Booking booking)
-        {
-            if (!ModelState.IsValid)
+            if (booking.UserId != User.GetUserId())
             {
-                return View("EditBooking", booking);            }
-
-            _context.Bookings.Update(booking);
-            _context.SaveChanges();
-
-            return RedirectToAction("Index");
-        }
-
-
-        [HttpGet("{id}/RemoveBooking")]
-        public IActionResult Delete(int id)
-        {
-            var booking = _context.Bookings.Find(id);
-            if (booking == null)
-            {
-                return NotFound();
+                return Forbid();
             }
             return View("DeleteBooking", booking);
         }
 
-        [HttpPost("{id}/RemoveBooking")]
-        public IActionResult Delete(int id, Booking booking)
+        [HttpPost("{id:int}/RemoveBooking")]
+        [ActionName("Delete")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteConfirmed(int id)
         {
-            var bookingToDelete = _context.Bookings.Find(id);
-            if (bookingToDelete != null)
+            using var response = await _bookings.CancelAsync(id);
+            switch (response.StatusCode)
             {
-                _context.Bookings.Remove(bookingToDelete);
-                _context.SaveChanges();
+                case HttpStatusCode.NoContent:
+                case HttpStatusCode.OK:
+                    TempData["Success"] = "Your booking was cancelled.";
+                    return RedirectToAction("Index");
+                case HttpStatusCode.NotFound:
+                    return NotFound();
+                case HttpStatusCode.Forbidden:
+                    TempData["Error"] = "You can only cancel your own bookings.";
+                    break;
+                case HttpStatusCode.Conflict:
+                    TempData["Error"] = "Bookings can only be cancelled 24h in advance.";
+                    break;
+                default:
+                    TempData["Error"] = await ApiErrors.ReadMessageAsync(response, "The booking could not be cancelled.");
+                    break;
             }
+            return RedirectToAction("Booking", new { id });
+        }
 
+        [HttpPost("{id:int}/Approve")]
+        [Authorize(Policy = Policies.AdminOnly)]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Approve(int id)
+        {
+            using var response = await _bookings.ApproveAsync(id);
+            switch (response.StatusCode)
+            {
+                case HttpStatusCode.NoContent:
+                case HttpStatusCode.OK:
+                    TempData["Success"] = $"Booking #{id} was approved.";
+                    break;
+                case HttpStatusCode.NotFound:
+                    return NotFound();
+                case HttpStatusCode.Conflict:
+                    TempData["Error"] = $"Booking #{id} overlaps a booking that is already approved, so it can't be approved.";
+                    break;
+                default:
+                    TempData["Error"] = await ApiErrors.ReadMessageAsync(response, "The booking could not be approved.");
+                    break;
+            }
             return RedirectToAction("Index");
+        }
+
+        [HttpPost("{id:int}/Reject")]
+        [Authorize(Policy = Policies.AdminOnly)]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Reject(int id)
+        {
+            using var response = await _bookings.RejectAsync(id);
+            switch (response.StatusCode)
+            {
+                case HttpStatusCode.NoContent:
+                case HttpStatusCode.OK:
+                    TempData["Success"] = $"Booking #{id} was rejected.";
+                    break;
+                case HttpStatusCode.NotFound:
+                    return NotFound();
+                default:
+                    TempData["Error"] = await ApiErrors.ReadMessageAsync(response, "The booking could not be rejected.");
+                    break;
+            }
+            return RedirectToAction("Index");
+        }
+
+        private async Task LoadResourcesAsync()
+        {
+            ViewBag.Resources = await _resources.GetAllAsync();
         }
     }
 }

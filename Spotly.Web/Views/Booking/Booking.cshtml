@@ -1,3 +1,4 @@
+@using Spotly.Auth
 @model Booking
 @{
     ViewData["Title"] = $"Booking #{Model.BookingId}";
@@ -15,10 +16,18 @@
         <p>@Model.Start.ToString("dddd, MMMM d, yyyy") &middot; @Model.Start.ToString("h:mm tt") &ndash; @Model.End.ToString("h:mm tt")</p>
     </div>
     <div class="d-flex flex-wrap gap-2">
-        @if (Model.BlocksSlot)
+        @if (User.IsInRole(Roles.Admin) && Model.Status == BookingStatus.Pending)
         {
-            <a class="btn btn-light" href="~/Booking/@Model.BookingId/UpdateBooking">Edit</a>
-            <a class="btn btn-outline-danger" href="~/Booking/@Model.BookingId/RemoveBooking">Delete</a>
+            <form asp-controller="Booking" asp-action="Approve" asp-route-id="@Model.BookingId" method="post" class="d-inline">
+                <button type="submit" class="btn btn-primary">Approve</button>
+            </form>
+            <form asp-controller="Booking" asp-action="Reject" asp-route-id="@Model.BookingId" method="post" class="d-inline">
+                <button type="submit" class="btn btn-outline-danger">Reject</button>
+            </form>
+        }
+        @if (Model.BlocksSlot && Model.UserId == User.GetUserId())
+        {
+            <a class="btn btn-outline-danger" href="~/Booking/@Model.BookingId/RemoveBooking">Cancel booking</a>
         }
     </div>
 </div>

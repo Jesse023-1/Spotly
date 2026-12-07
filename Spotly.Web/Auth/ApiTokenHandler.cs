@@ -1,6 +1,6 @@
+using System.Net;
 using System.Net.Http.Headers;
 using Microsoft.AspNetCore.Authentication;
-using Microsoft.AspNetCore.Identity;
 
 namespace Spotly.Auth
 {
@@ -20,13 +20,20 @@ namespace Spotly.Auth
             var httpContext = _httpContextAccessor.HttpContext;
             if (httpContext != null && request.Headers.Authorization == null)
             {
-                var token = await httpContext.GetTokenAsync(IdentityConstants.ApplicationScheme, AccessTokenName);
+                var token = await httpContext.GetTokenAsync(AccessTokenName);
                 if (!string.IsNullOrEmpty(token))
                 {
                     request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
                 }
             }
-            return await base.SendAsync(request, cancellationToken);
+
+            var response = await base.SendAsync(request, cancellationToken);
+            if (response.StatusCode == HttpStatusCode.Unauthorized)
+            {
+                response.Dispose();
+                throw new HttpRequestException("The API rejected the access token.", null, HttpStatusCode.Unauthorized);
+            }
+            return response;
         }
     }
 }

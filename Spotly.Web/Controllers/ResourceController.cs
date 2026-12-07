@@ -1,43 +1,38 @@
-﻿using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
+﻿using System.Net;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Spotly.Auth;
 using Spotly.Models;
+using Spotly.Services;
 
 namespace Spotly.Controllers
 {
     [Route("/[controller]")]
-  
     public class ResourceController : Controller
     {
-        private readonly BookingContext _context;
+        private readonly IResourceApiClient _api;
 
-        public ResourceController(BookingContext context)
+        public ResourceController(IResourceApiClient api)
         {
-            _context = context;
+            _api = api;
         }
 
         [HttpGet]
-        public IActionResult Index()
+        public async Task<IActionResult> Index(string? search, ResourceCategory? category, DateTime? date)
         {
-            var resources = _context.Resources.ToList();
-            return View(resources);
+            return View(await _api.GetAllAsync(search, category, date));
         }
 
-        [HttpGet("{id}")]
-        public IActionResult Resource(int id)
+        [HttpGet("{id:int}")]
+        public async Task<IActionResult> Resource(int id)
         {
-            var resource = _context.Resources
-                .SingleOrDefault(r => r.ResourceId == id);
-
+            var resource = await _api.GetAsync(id);
             if (resource == null)
             {
                 return NotFound();
             }
-
             return View("Resource", resource);
         }
-
 
         [HttpGet("AddResource")]
         [Authorize(Policy = Policies.AdminOnly)]
@@ -48,27 +43,30 @@ namespace Spotly.Controllers
 
         [HttpPost("AddResource")]
         [Authorize(Policy = Policies.AdminOnly)]
-        public IActionResult Add(Resource resource)
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Add(Resource resource)
         {
-            if (ModelState.IsValid)
-            {
-                _context.Resources.Add(resource);
-                _context.SaveChanges();
-                return RedirectToAction("Index");
-            }
-            else
+            if (!ModelState.IsValid)
             {
                 return View("AddResource", resource);
             }
+
+            using var response = await _api.CreateAsync(resource);
+            if (!response.IsSuccessStatusCode)
+            {
+                await ApiErrors.AddToModelStateAsync(response, ModelState, "The resource could not be saved.");
+                return View("AddResource", resource);
+            }
+
+            TempData["Success"] = $"{resource.Name} was added.";
+            return RedirectToAction("Index");
         }
 
-        [HttpGet("{id}/UpdateResource")]
+        [HttpGet("{id:int}/UpdateResource")]
         [Authorize(Policy = Policies.AdminOnly)]
-        public IActionResult EditResource(int id)
+        public async Task<IActionResult> EditResource(int id)
         {
-
-            Resource? resource = _context.Resources.Where(m => m.ResourceId == id).SingleOrDefault();
-
+            var resource = await _api.GetAsync(id);
             if (resource == null)
             {
                 return NotFound();
@@ -76,26 +74,37 @@ namespace Spotly.Controllers
             return View(resource);
         }
 
-        [HttpPost("{id}/UpdateResource")]
+        [HttpPost("{id:int}/UpdateResource")]
         [Authorize(Policy = Policies.AdminOnly)]
-        public IActionResult Edit(Resource resource)
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Edit(int id, Resource resource)
         {
+            resource.ResourceId = id;
             if (!ModelState.IsValid)
             {
                 return View("EditResource", resource);
             }
 
-            _context.Resources.Update(resource);
-            _context.SaveChanges();
+            using var response = await _api.UpdateAsync(resource);
+            if (response.StatusCode == HttpStatusCode.NotFound)
+            {
+                return NotFound();
+            }
+            if (!response.IsSuccessStatusCode)
+            {
+                await ApiErrors.AddToModelStateAsync(response, ModelState, "The resource could not be saved.");
+                return View("EditResource", resource);
+            }
 
-            return RedirectToAction("Index");
+            TempData["Success"] = $"{resource.Name} was updated.";
+            return RedirectToAction("Resource", new { id });
         }
 
-        [HttpGet("{id}/RemoveResource")]
+        [HttpGet("{id:int}/RemoveResource")]
         [Authorize(Policy = Policies.AdminOnly)]
-        public IActionResult Delete(int id)
+        public async Task<IActionResult> Delete(int id)
         {
-            var resource = _context.Resources.Find(id);
+            var resource = await _api.GetAsync(id);
             if (resource == null)
             {
                 return NotFound();
@@ -103,26 +112,30 @@ namespace Spotly.Controllers
             return View("DeleteResource", resource);
         }
 
-        [HttpPost("{id}/RemoveResource")]
+        [HttpPost("{id:int}/RemoveResource")]
+        [ActionName("Delete")]
         [Authorize(Policy = Policies.AdminOnly)]
-        public IActionResult Delete(int id, Resource resource)
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteConfirmed(int id)
         {
-            if (_context.Bookings.Any(b => b.ResourceId == id))
+            using var response = await _api.DeleteAsync(id);
+            if (response.StatusCode == HttpStatusCode.NotFound)
             {
-                TempData["Error"] = "This resource has bookings and can't be deleted.";
-                return RedirectToAction("Index");
+                return NotFound();
             }
-            var resourceToDelete = _context.Resources.Find(id);
-            if (resourceToDelete != null)
+            if (response.StatusCode == HttpStatusCode.Conflict)
             {
-                _context.Resources.Remove(resourceToDelete);
-                _context.SaveChanges();
+                TempData["Error"] = "This resource has bookings and can't be deleted. Mark it inactive instead.";
+                return RedirectToAction("Resource", new { id });
+            }
+            if (!response.IsSuccessStatusCode)
+            {
+                TempData["Error"] = await ApiErrors.ReadMessageAsync(response, "The resource could not be deleted.");
+                return RedirectToAction("Resource", new { id });
             }
 
+            TempData["Success"] = "The resource was deleted.";
             return RedirectToAction("Index");
         }
-
     }
-
-
 }

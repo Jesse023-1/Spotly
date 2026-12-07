@@ -1,6 +1,9 @@
+@using Spotly.Auth
 @model IEnumerable<Booking>
 @{
-    ViewData["Title"] = "Bookings";
+    var isAdmin = User.IsInRole(Roles.Admin);
+    var currentUserId = User.GetUserId();
+    ViewData["Title"] = isAdmin ? "All bookings" : "My bookings";
     var bookings = Model?.OrderBy(b => b.Start).ToList() ?? new List<Booking>();
     var pendingCount = bookings.Count(b => b.Status == BookingStatus.Pending);
     var approvedCount = bookings.Count(b => b.Status == BookingStatus.Approved);
@@ -8,7 +11,7 @@
 
 <div class="sp-page-header">
     <div>
-        <h1>Bookings</h1>
+        <h1>@ViewData["Title"]</h1>
         <p>
             @bookings.Count total
             <span aria-hidden="true">&middot;</span> @approvedCount approved
@@ -55,9 +58,18 @@ else
                             <td><partial name="_StatusBadge" model="booking.Status" /></td>
                             <td class="text-end text-nowrap">
                                 <a class="btn btn-sm btn-light" href="~/Booking/@booking.BookingId">View</a>
-                                @if (booking.BlocksSlot)
+                                @if (isAdmin && booking.Status == BookingStatus.Pending)
                                 {
-                                    <a class="btn btn-sm btn-light" href="~/Booking/@booking.BookingId/UpdateBooking">Edit</a>
+                                    <form asp-controller="Booking" asp-action="Approve" asp-route-id="@booking.BookingId" method="post" class="d-inline">
+                                        <button type="submit" class="btn btn-sm btn-primary">Approve</button>
+                                    </form>
+                                    <form asp-controller="Booking" asp-action="Reject" asp-route-id="@booking.BookingId" method="post" class="d-inline">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Reject</button>
+                                    </form>
+                                }
+                                @if (booking.BlocksSlot && booking.UserId == currentUserId)
+                                {
+                                    <a class="btn btn-sm btn-light" href="~/Booking/@booking.BookingId/RemoveBooking">Cancel</a>
                                 }
                             </td>
                         </tr>

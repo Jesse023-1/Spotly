@@ -1,26 +1,25 @@
+using System.Net.Http.Json;
+using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Spotly.Auth;
-using Spotly.Models;
 using Spotly.Models.Account;
+using Spotly.Services;
 
 namespace Spotly.Controllers
 {
     public class AccountController : Controller
     {
-        private readonly UserManager<ApplicationUser> _userManager;
-        private readonly SignInManager<ApplicationUser> _signInManager;
-        private readonly ITokenService _tokenService;
+        private const string ApiUnavailableMessage = "The booking service is not reachable right now. Please try again in a moment.";
+
+        private readonly IAuthApiClient _authApi;
         private readonly ILogger<AccountController> _logger;
 
-        public AccountController(UserManager<ApplicationUser> userManager, SignInManager<ApplicationUser> signInManager,
-            ITokenService tokenService, ILogger<AccountController> logger)
+        public AccountController(IAuthApiClient authApi, ILogger<AccountController> logger)
         {
-            _userManager = userManager;
-            _signInManager = signInManager;
-            _tokenService = tokenService;
+            _authApi = authApi;
             _logger = logger;
         }
 
@@ -45,30 +44,27 @@ namespace Spotly.Controllers
                 return View(model);
             }
 
-            var user = await _userManager.FindByEmailAsync(model.Email);
-            if (user == null)
+            TokenResponse? token;
+            try
             {
-                _logger.LogWarning("Login failed for unknown email {Email}", model.Email);
-                ModelState.AddModelError(string.Empty, "Invalid email or password.");
+                token = await _authApi.RequestTokenAsync(model.Email, model.Password);
+            }
+            catch (HttpRequestException ex)
+            {
+                _logger.LogError(ex, "Could not reach the API to log in");
+                ModelState.AddModelError(string.Empty, ApiUnavailableMessage);
                 return View(model);
             }
 
-            var result = await _signInManager.CheckPasswordSignInAsync(user, model.Password, lockoutOnFailure: true);
-            if (result.IsLockedOut)
+            if (token == null)
             {
-                _logger.LogWarning("Login blocked, account {UserId} is locked out", user.Id);
-                ModelState.AddModelError(string.Empty, "Too many failed attempts. Try again in a few minutes.");
-                return View(model);
-            }
-            if (!result.Succeeded)
-            {
-                _logger.LogWarning("Login failed for user {UserId}", user.Id);
-                ModelState.AddModelError(string.Empty, "Invalid email or password.");
+                _logger.LogWarning("Login failed for {Email}", model.Email);
+                ModelState.AddModelError(string.Empty, "Invalid email or password. After 5 failed attempts the account is locked for a few minutes.");
                 return View(model);
             }
 
-            await SignInWithApiTokenAsync(user, model.RememberMe);
-            _logger.LogInformation("User {UserId} logged in", user.Id);
+            await SignInWithApiTokenAsync(token, model.RememberMe);
+            _logger.LogInformation("User {UserId} logged in", token.UserId);
 
             if (!string.IsNullOrEmpty(model.ReturnUrl) && Url.IsLocalUrl(model.ReturnUrl))
             {
@@ -98,27 +94,43 @@ namespace Spotly.Controllers
                 return View(model);
             }
 
-            var user = new ApplicationUser
+            var request = new RegisterRequest
             {
-                UserName = model.Email,
-                Email = model.Email,
                 FullName = model.FullName,
+                Email = model.Email,
+                Password = model.Password,
             };
 
-            var result = await _userManager.CreateAsync(user, model.Password);
-            if (!result.Succeeded)
+            HttpResponseMessage response;
+            try
             {
-                foreach (var error in result.Errors)
-                {
-                    ModelState.AddModelError(string.Empty, error.Description);
-                }
+                response = await _authApi.RegisterAsync(request);
+            }
+            catch (HttpRequestException ex)
+            {
+                _logger.LogError(ex, "Could not reach the API to register");
+                ModelState.AddModelError(string.Empty, ApiUnavailableMessage);
                 return View(model);
             }
 
-            await _userManager.AddToRoleAsync(user, Roles.Member);
-            _logger.LogInformation("New member registered: {UserId}", user.Id);
+            using (response)
+            {
+                if (!response.IsSuccessStatusCode)
+                {
+                    await ApiErrors.AddToModelStateAsync(response, ModelState, "Your account could not be created.");
+                    return View(model);
+                }
 
-            await SignInWithApiTokenAsync(user, isPersistent: false);
+                var token = await response.Content.ReadFromJsonAsync<TokenResponse>();
+                if (token == null)
+                {
+                    ModelState.AddModelError(string.Empty, "Your account could not be created.");
+                    return View(model);
+                }
+
+                _logger.LogInformation("New member registered: {UserId}", token.UserId);
+                await SignInWithApiTokenAsync(token, isPersistent: false);
+            }
             return RedirectToAction("Index", "Home");
         }
 
@@ -126,7 +138,7 @@ namespace Spotly.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Logout()
         {
-            await _signInManager.SignOutAsync();
+            await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
             return RedirectToAction("Index", "Home");
         }
 
@@ -138,10 +150,17 @@ namespace Spotly.Controllers
             return View();
         }
 
-        private async Task SignInWithApiTokenAsync(ApplicationUser user, bool isPersistent)
+        private async Task SignInWithApiTokenAsync(TokenResponse token, bool isPersistent)
         {
-            var roles = await _userManager.GetRolesAsync(user);
-            var token = _tokenService.CreateToken(user, roles);
+            var claims = new List<Claim>
+            {
+                new(ClaimTypes.NameIdentifier, token.UserId),
+                new(ClaimTypes.Name, token.Email),
+                new(ClaimTypes.Email, token.Email),
+            };
+            claims.AddRange(token.Roles.Select(role => new Claim(ClaimTypes.Role, role)));
+
+            var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme, ClaimTypes.Name, ClaimTypes.Role);
 
             var properties = new AuthenticationProperties
             {
@@ -150,11 +169,11 @@ namespace Spotly.Controllers
             };
             properties.StoreTokens(new[]
             {
-                new AuthenticationToken { Name = ApiTokenHandler.AccessTokenName, Value = token.Token },
+                new AuthenticationToken { Name = ApiTokenHandler.AccessTokenName, Value = token.AccessToken },
                 new AuthenticationToken { Name = "expires_at", Value = token.ExpiresAtUtc.ToString("o") },
             });
 
-            await _signInManager.SignInAsync(user, properties);
+            await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, new ClaimsPrincipal(identity), properties);
         }
     }
 }
