@@ -1,0 +1,17 @@
+[
+  {
+    "Name": "API + Website",
+    "Projects": [
+      {
+        "Path": "Spotly.Api\\Spotly.Api.csproj",
+        "Action": "Start",
+        "DebugTarget": "https"
+      },
+      {
+        "Path": "Spotly.Web\\Spotly.Web.csproj",
+        "Action": "Start",
+        "DebugTarget": "https"
+      }
+    ]
+  }
+]
