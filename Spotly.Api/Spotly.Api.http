@@ -1,4 +1,118 @@
+@host = https://localhost:7184
+@token = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhdWQiOiJTcG90bHkuTXZjIiwiaXNzIjoiU3BvdGx5LkFwaSIsImV4cCI6MTc5NjYwMTQ2MCwiaWF0IjoxNzk2NTk3ODYwLCJuYmYiOjE3OTY1OTc4NjAsInN1YiI6Im1lbWJlci0xIiwidW5pcXVlX25hbWUiOiJtZW1iZXIxQHNwb3RseS5sb2NhbCIsImVtYWlsIjoibWVtYmVyMUBzcG90bHkubG9jYWwiLCJqdGkiOiI3MjY4NTc5Mi01YWU0LTRmNzYtODU3My01ODc0Zjk2OGIyMTUiLCJuYW1lIjoiQWxleCBNZW1iZXIiLCJyb2xlIjoiTWVtYmVyIn0.aT1U-7Ond4bxk8t1ygRgABySVFUXKxYRmy7DxNxne3o
+
 POST https://localhost:7184/api/auth/token
 Content-Type: application/json
 
 { "email": "member1@spotly.local", "password": "Spotly#Demo2026" }
+
+### Get all resources
+GET {{host}}/api/resources
+Authorization: Bearer {{token}}
+
+### Get resource by ID
+GET {{host}}/api/resources/1
+Authorization: Bearer {{token}}
+
+### Search resources
+GET {{host}}/api/resources?search=Computer
+Authorization: Bearer {{token}}
+
+### Filter by category
+GET {{host}}/api/resources?category=Lab
+Authorization: Bearer {{token}}
+
+### Filter by availability
+GET {{host}}/api/resources?date=2026-12-10
+Authorization: Bearer {{token}}
+
+### Create resource
+POST {{host}}/api/admin/resources
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "name": "Computer Lab",
+    "code": "LAB-TEST-001",
+    "category": 1,
+    "location": "Building A",
+    "capacity": 30,
+    "isActive": true
+}
+
+### Update resource
+PUT {{host}}/api/admin/resources/1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "name": "Updated Computer Lab",
+    "code": "LAB-TEST-002",
+    "category": 1,
+    "location": "Building B",
+    "capacity": 40,
+    "isActive": true
+}
+
+### Create booking
+POST {{host}}/api/bookings
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "userId": "YOUR_ACTUAL_USER_ID",
+    "resourceId": 1,
+    "start": "2026-12-20T10:00:00Z",
+    "end": "2026-12-20T11:00:00Z"
+}
+
+### Get my bookings
+GET {{host}}/api/bookings/mine
+Authorization: Bearer {{token}}
+
+### Cancel booking
+DELETE {{host}}/api/bookings/1
+Authorization: Bearer {{token}}
+
+### Get all bookings as admin
+GET {{host}}/api/admin/bookings
+Authorization: Bearer {{token}}
+
+### Filter pending bookings
+GET {{host}}/api/admin/bookings?status=Pending
+Authorization: Bearer {{token}}
+
+### Filter approved bookings
+GET {{host}}/api/admin/bookings?status=Approved
+Authorization: Bearer {{token}}
+
+### Approve booking
+POST {{host}}/api/admin/bookings/1/approve
+Authorization: Bearer {{token}}
+
+### Reject booking
+POST {{host}}/api/admin/bookings/1/reject
+Authorization: Bearer {{token}}
+
+### Get admin calendar
+GET {{host}}/api/admin/calendar?from=2026-12-01&to=2027-01-01
+Authorization: Bearer {{token}}
+
+### Create resource without bookings
+POST {{host}}/api/admin/resources
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "name": "Temporary Test Room",
+    "code": "TEMP-DELETE-001",
+    "category": 0,
+    "location": "Building C",
+    "capacity": 15,
+    "isActive": true
+}
+
+### Delete resource
+### Use the resource Id from the test before this
+DELETE {{host}}/api/admin/resources/15
+Authorization: Bearer {{token}}

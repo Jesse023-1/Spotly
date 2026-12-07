@@ -1,0 +1,106 @@
+﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using System.Security.Claims;
+using Spotly.Models;
+using Spotly.Api.Services;
+
+namespace Spotly.Api.Controllers
+{
+    [ApiController]
+    [Route("api/bookings")]
+    public class BookingsController : ControllerBase
+    {
+        private readonly IBookingService _bookingService;
+        private readonly BookingContext _db;
+
+        public BookingsController(
+            IBookingService bookingService,
+            BookingContext db)
+        {
+            _bookingService = bookingService;
+            _db = db;
+        }
+
+        // POST: api/bookings
+        [HttpPost]
+        public async Task<IActionResult> Create(Booking booking)
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+            if (userId == null)
+                return Unauthorized();
+
+            booking.BookingId = 0;
+            booking.UserId = userId;
+            booking.Resource = null;
+
+            var (result, createdBooking) =
+                await _bookingService.CreateAsync(booking);
+
+            return result switch
+            {
+                BookingResult.Ok =>
+                    StatusCode(201, createdBooking),
+
+                BookingResult.Invalid =>
+                    BadRequest("Invalid booking."),
+
+                BookingResult.NotFound =>
+                    BadRequest("Resource not found or inactive."),
+
+                BookingResult.Conflict =>
+                    Conflict("Slot already taken"),
+
+                _ => StatusCode(500)
+            };
+        }
+
+        // GET: api/bookings/mine
+        [HttpGet("mine")]
+        public async Task<IActionResult> GetMine()
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+            if (userId == null)
+                return Unauthorized();
+
+            var bookings = await _db.Bookings
+                .Where(b => b.UserId == userId)
+                .Include(b => b.Resource)
+                .OrderByDescending(b => b.CreatedAt)
+                .ToListAsync();
+
+            return Ok(bookings);
+        }
+
+        // DELETE: api/bookings/{id}
+        [HttpDelete("{id:int}")]
+        public async Task<IActionResult> Cancel(int id)
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+            if (userId == null)
+                return Unauthorized();
+
+            var result = await _bookingService.CancelAsync(
+                id, userId, DateTime.UtcNow);
+
+            return result switch
+            {
+                BookingResult.Ok =>
+                    NoContent(),
+
+                BookingResult.NotFound =>
+                    NotFound(),
+
+                BookingResult.Forbidden =>
+                    Forbid(),
+
+                BookingResult.TooLate =>
+                    Conflict("Bookings can only be cancelled 24h in advance"),
+
+                _ => StatusCode(500)
+            };
+        }
+    }
+}
