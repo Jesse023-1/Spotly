@@ -1,6 +1,9 @@
 @using Spotly.Auth
+@using Spotly.Shared.Models
+@inject Microsoft.Extensions.Configuration.IConfiguration Config
 @model IEnumerable<Booking>
 @{
+    var now = CampusTime.Now(Config[CampusTime.ConfigKey]);
     var isAdmin = User.IsInRole(Roles.Admin);
     var currentUserId = User.GetUserId();
     ViewData["Title"] = isAdmin ? "All bookings" : "My bookings";
@@ -67,9 +70,16 @@ else
                                         <button type="submit" class="btn btn-sm btn-outline-danger">Reject</button>
                                     </form>
                                 }
-                                @if (booking.BlocksSlot && booking.UserId == currentUserId)
+                                @if (booking.UserId == currentUserId && booking.BlocksSlot)
                                 {
-                                    <a class="btn btn-sm btn-light" href="~/Booking/@booking.BookingId/RemoveBooking">Cancel</a>
+                                    if (BookingRules.CanCancel(booking.Status, booking.Start, now))
+                                    {
+                                        <a class="btn btn-sm btn-light" href="~/Booking/@booking.BookingId/RemoveBooking">Cancel</a>
+                                    }
+                                    else
+                                    {
+                                        <span class="small text-muted ms-1" title="Bookings can only be cancelled 24 hours or more before they start.">Too late to cancel</span>
+                                    }
                                 }
                             </td>
                         </tr>

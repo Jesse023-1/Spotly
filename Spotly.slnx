@@ -4,5 +4,6 @@
   </Folder>
   <Project Path="Spotly.Api/Spotly.Api.csproj" />
   <Project Path="Spotly.Shared/Spotly.Shared.csproj" />
+  <Project Path="Spotly.Tests/Spotly.Tests.csproj" />
   <Project Path="Spotly.Web/Spotly.Web.csproj" />
 </Solution>

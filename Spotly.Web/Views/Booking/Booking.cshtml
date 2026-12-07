@@ -1,6 +1,9 @@
 @using Spotly.Auth
+@using Spotly.Shared.Models
+@inject Microsoft.Extensions.Configuration.IConfiguration Config
 @model Booking
 @{
+    var now = CampusTime.Now(Config[CampusTime.ConfigKey]);
     ViewData["Title"] = $"Booking #{Model.BookingId}";
     var resourceName = Model.Resource?.Name ?? $"Resource #{Model.ResourceId}";
     var duration = Model.End - Model.Start;
@@ -27,7 +30,14 @@
         }
         @if (Model.BlocksSlot && Model.UserId == User.GetUserId())
         {
-            <a class="btn btn-outline-danger" href="~/Booking/@Model.BookingId/RemoveBooking">Cancel booking</a>
+            if (BookingRules.CanCancel(Model.Status, Model.Start, now))
+            {
+                <a class="btn btn-outline-danger" href="~/Booking/@Model.BookingId/RemoveBooking">Cancel booking</a>
+            }
+            else
+            {
+                <span class="text-muted small align-self-center">Too late to cancel (bookings can only be cancelled 24 hours or more before they start)</span>
+            }
         }
     </div>
 </div>

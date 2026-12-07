@@ -1,7 +1,8 @@
-﻿using System.Data;
-using System.Security.Cryptography.X509Certificates;
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using Spotly.Models;
+using Spotly.Shared.Models;
+using System.Data;
+using System.Security.Cryptography.X509Certificates;
 
 
 namespace Spotly.Api.Services
@@ -17,7 +18,8 @@ namespace Spotly.Api.Services
     }
     public class BookingService: IBookingService
     {
-        public static readonly TimeSpan CancelNotice = TimeSpan.FromHours(24);
+
+
         private readonly BookingContext _db;
 
         public BookingService(BookingContext db) => _db = db;
@@ -66,7 +68,8 @@ namespace Spotly.Api.Services
             var b = await _db.Bookings.FindAsync(bookingId);
             if (b == null) return BookingResult.NotFound;
             if (b.UserId != userId) return BookingResult.Forbidden;
-            if (b.Start - now < CancelNotice) return BookingResult.TooLate;
+            if (!b.BlocksSlot) return BookingResult.Invalid;
+            if (!BookingRules.CanCancel(b.Status, b.Start, now)) return BookingResult.TooLate;
             b.Status = BookingStatus.Cancelled;
             await _db.SaveChangesAsync();
             return BookingResult.Ok;
