@@ -521,6 +521,103 @@ namespace Spotly.Migrations
                             IsActive = false,
                             Location = "Building D, 3rd floor",
                             Name = "Conference Room"
+                        },
+                        new
+                        {
+                            ResourceId = 13,
+                            Capacity = 24,
+                            Category = "Lab",
+                            Code = "C120",
+                            IsActive = true,
+                            Location = "Building C, 1st floor",
+                            Name = "Physics Lab"
+                        },
+                        new
+                        {
+                            ResourceId = 14,
+                            Capacity = 24,
+                            Category = "Lab",
+                            Code = "C130",
+                            IsActive = true,
+                            Location = "Building C, 1st floor",
+                            Name = "Biology Lab"
+                        },
+                        new
+                        {
+                            ResourceId = 15,
+                            Capacity = 20,
+                            Category = "Lab",
+                            Code = "A201",
+                            IsActive = true,
+                            Location = "Building A, 2nd floor",
+                            Name = "Networking Lab"
+                        },
+                        new
+                        {
+                            ResourceId = 16,
+                            Capacity = 4,
+                            Category = "Room",
+                            Code = "B203",
+                            IsActive = true,
+                            Location = "Library, 2nd floor",
+                            Name = "Study Room 3"
+                        },
+                        new
+                        {
+                            ResourceId = 17,
+                            Capacity = 40,
+                            Category = "Room",
+                            Code = "D210",
+                            IsActive = true,
+                            Location = "Building D, 2nd floor",
+                            Name = "Seminar Room"
+                        },
+                        new
+                        {
+                            ResourceId = 18,
+                            Capacity = 120,
+                            Category = "Room",
+                            Code = "E100",
+                            IsActive = true,
+                            Location = "Building E, ground floor",
+                            Name = "Lecture Hall"
+                        },
+                        new
+                        {
+                            ResourceId = 19,
+                            Capacity = 4,
+                            Category = "Room",
+                            Code = "C220",
+                            IsActive = true,
+                            Location = "Building C, 2nd floor",
+                            Name = "Podcast Studio"
+                        },
+                        new
+                        {
+                            ResourceId = 20,
+                            Category = "Equipment",
+                            Code = "DOC-01",
+                            IsActive = true,
+                            Location = "IT desk",
+                            Name = "Document Camera"
+                        },
+                        new
+                        {
+                            ResourceId = 21,
+                            Category = "Equipment",
+                            Code = "MIC-01",
+                            IsActive = true,
+                            Location = "Media Lab",
+                            Name = "Microphone Kit"
+                        },
+                        new
+                        {
+                            ResourceId = 22,
+                            Category = "Equipment",
+                            Code = "VR-01",
+                            IsActive = true,
+                            Location = "IT desk",
+                            Name = "VR Headset Meta Quest"
                         });
                 });
 
