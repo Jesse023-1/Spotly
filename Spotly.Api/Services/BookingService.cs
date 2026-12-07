@@ -97,13 +97,46 @@ namespace Spotly.Api.Services
 
         public async Task<BookingResult> CancelAsync(int bookingId, string userId, DateTime now)
         {
-            var b = await _db.Bookings.FindAsync(bookingId);
-            if (b == null) return BookingResult.NotFound;
-            if (b.UserId != userId) return BookingResult.Forbidden;
-            if (!b.BlocksSlot) return BookingResult.Invalid;
-            if (!BookingRules.CanCancel(b.Status, b.Start, now)) return BookingResult.TooLate;
-            b.Status = BookingStatus.Cancelled;
+            var booking = await _db.Bookings.FindAsync(bookingId);
+
+            if (booking == null)
+            {
+                _logger.LogWarning(
+                    "Cancellation failed: booking {BookingId} was not found for user {UserId}",
+                    bookingId, userId);
+                return BookingResult.NotFound;
+            }
+
+            if (booking.UserId != userId)
+            {
+                _logger.LogWarning(
+                    "User {UserId} attempted to cancel booking {BookingId} owned by another user",
+                    userId, bookingId);
+                return BookingResult.Forbidden;
+            }
+
+            if (!booking.BlocksSlot)
+            {
+                _logger.LogInformation(
+                    "Cancellation refused for booking {BookingId} with status {Status}",
+                    bookingId, booking.Status);
+                return BookingResult.Invalid;
+            }
+
+            if (!BookingRules.CanCancel(booking.Status, booking.Start, now))
+            {
+                _logger.LogInformation(
+                    "Cancellation deadline passed for booking {BookingId} starting at {Start}",
+                    bookingId, booking.Start);
+                return BookingResult.TooLate;
+            }
+
+            booking.Status = BookingStatus.Cancelled;
             await _db.SaveChangesAsync();
+
+            _logger.LogInformation(
+                "Booking {BookingId} cancelled by user {UserId} for resource {ResourceId}",
+                bookingId, userId, booking.ResourceId);
             return BookingResult.Ok;
         }
 
