@@ -44,16 +44,16 @@ namespace Spotly.Tests
         {
             var result = await SearchAsync();
 
-            Assert.Equal(11, result.Count);
+            Assert.Equal(21, result.Count);
             Assert.DoesNotContain(result, r => r.ResourceId == ConferenceRoom);
             Assert.Equal(result.Select(r => r.Name).OrderBy(n => n), result.Select(r => r.Name));
         }
 
         [Theory]
-        [InlineData("study room", new[] { "Study Room 1", "Study Room 2" })]
+        [InlineData("study room", new[] { "Study Room 1", "Study Room 2", "Study Room 3" })]
         [InlineData("LAP-0", new[] { "Laptop Dell Latitude", "Laptop MacBook Air" })]
         [InlineData("prj-02", new[] { "Projector BenQ" })]
-        [InlineData("  library  ", new[] { "Study Room 1", "Study Room 2" })]
+        [InlineData("  library  ", new[] { "Study Room 1", "Study Room 2", "Study Room 3" })]
         public async Task Search_matches_name_code_or_location_ignoring_case(string search, string[] expected)
         {
             var result = await SearchAsync(search);
@@ -82,7 +82,9 @@ namespace Spotly.Tests
         {
             var result = await SearchAsync(category: ResourceCategory.Lab);
 
-            Assert.Equal(new[] { "Chemistry Lab", "Computer Lab", "Media Lab" }, result.Select(r => r.Name));
+            Assert.Equal(
+                new[] { "Biology Lab", "Chemistry Lab", "Computer Lab", "Media Lab", "Networking Lab", "Physics Lab" },
+                result.Select(r => r.Name));
         }
 
         [Fact]
@@ -90,7 +92,7 @@ namespace Spotly.Tests
         {
             var result = await SearchAsync("building c", ResourceCategory.Lab);
 
-            Assert.Equal(new[] { "Chemistry Lab", "Media Lab" }, result.Select(r => r.Name));
+            Assert.Equal(new[] { "Biology Lab", "Chemistry Lab", "Media Lab", "Physics Lab" }, result.Select(r => r.Name));
         }
 
         [Fact]
@@ -167,7 +169,7 @@ namespace Spotly.Tests
 
             var result = await SearchAsync("study", ResourceCategory.Room, Day.AddHours(14));
 
-            Assert.Equal(new[] { "Study Room 1" }, result.Select(r => r.Name));
+            Assert.Equal(new[] { "Study Room 1", "Study Room 3" }, result.Select(r => r.Name));
         }
 
         [Fact]
