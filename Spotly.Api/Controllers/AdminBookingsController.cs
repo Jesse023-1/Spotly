@@ -14,13 +14,16 @@ namespace Spotly.Api.Controllers
     {
         private readonly IBookingService _bookingService;
         private readonly BookingContext _db;
+        private readonly ILogger<AdminBookingsController> _logger;
 
         public AdminBookingsController(
             IBookingService bookingService,
-            BookingContext db)
+            BookingContext db,
+            ILogger<AdminBookingsController> logger)
         {
             _bookingService = bookingService;
             _db = db;
+            _logger = logger;
         }
 
         // GET: api/admin/bookings?status=
@@ -48,6 +51,10 @@ namespace Spotly.Api.Controllers
         {
             var result = await _bookingService.ApproveAsync(id);
 
+            _logger.LogInformation(
+    "Admin {AdminId} requested approval of booking {BookingId} with result {Result}",
+    User.GetUserId(), id, result);
+
             return result switch
             {
                 BookingResult.Ok =>
@@ -68,6 +75,10 @@ namespace Spotly.Api.Controllers
         public async Task<IActionResult> Reject(int id)
         {
             var result = await _bookingService.RejectAsync(id);
+
+            _logger.LogInformation(
+    "Admin {AdminId} requested rejection of booking {BookingId} with result {Result}",
+    User.GetUserId(), id, result);
 
             return result switch
             {
