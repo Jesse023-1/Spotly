@@ -1,7 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using System.Security.Claims;
 using Spotly.Auth;
 using Spotly.Models;
 using Spotly.Api.Services;
@@ -33,7 +32,7 @@ namespace Spotly.Api.Controllers
         [HttpPost]
         public async Task<IActionResult> Create(Booking booking)
         {
-            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            var userId = User.GetUserId();
 
             if (userId == null)
                 return Unauthorized();
@@ -68,7 +67,7 @@ namespace Spotly.Api.Controllers
         [HttpGet("mine")]
         public async Task<IActionResult> GetMine()
         {
-            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            var userId = User.GetUserId();
 
             if (userId == null)
                 return Unauthorized();
@@ -85,7 +84,7 @@ namespace Spotly.Api.Controllers
         [HttpGet("{id:int}")]
         public async Task<IActionResult> GetOne(int id)
         {
-            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            var userId = User.GetUserId();
 
             if (userId == null)
                 return Unauthorized();
@@ -107,7 +106,7 @@ namespace Spotly.Api.Controllers
         [HttpDelete("{id:int}")]
         public async Task<IActionResult> Cancel(int id)
         {
-            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            var userId = User.GetUserId();
 
             if (userId == null)
                 return Unauthorized();

@@ -30,8 +30,11 @@ namespace Spotly.Auth
             {
                 case HttpStatusCode.Unauthorized:
                     await httpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
-                    context.Result = new RedirectToActionResult("Login", "Account",
-                        new { returnUrl = httpContext.Request.Path + httpContext.Request.QueryString });
+                    _tempDataFactory.GetTempData(httpContext)["Error"] = "Your session has expired. Please log in again.";
+                    var returnUrl = HttpMethods.IsGet(httpContext.Request.Method)
+                        ? httpContext.Request.Path + httpContext.Request.QueryString
+                        : null;
+                    context.Result = new RedirectToActionResult("Login", "Account", new { returnUrl });
                     break;
                 case HttpStatusCode.Forbidden:
                     context.Result = new RedirectToActionResult("AccessDenied", "Account", null);
