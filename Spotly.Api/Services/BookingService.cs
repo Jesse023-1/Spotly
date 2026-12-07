@@ -43,29 +43,54 @@ namespace Spotly.Api.Services
             (b.Status == BookingStatus.Pending || b.Status == BookingStatus.Approved) &&
             b.Start < end && start < b.End);
 
-        public async Task <(BookingResult, Booking?)> CreateAsync(Booking booking)
+        public async Task<(BookingResult, Booking?)> CreateAsync(Booking booking)
         {
-            if (booking.End <= booking.Start) return (BookingResult.Invalid, null);
-            if (!await _db.Resources.AnyAsync(r => r.ResourceId == booking.ResourceId && r.IsActive))
-                return (BookingResult.NotFound, null);
+            if (booking.End <= booking.Start)
+            {
+                _logger.LogWarning(
+                    "Booking refused for user {UserId} on resource {ResourceId}: end {End} is not after start {Start}",
+                    booking.UserId, booking.ResourceId, booking.End, booking.Start);
+                return (BookingResult.Invalid, null);
+            }
 
-            // Serializable: SQL server locks the range checked
-            await using var tx = await
-                _db.Database.BeginTransactionAsync(IsolationLevel.Serializable);
+            if (!await _db.Resources.AnyAsync(r => r.ResourceId == booking.ResourceId && r.IsActive))
+            {
+                _logger.LogWarning(
+                    "Booking refused for user {UserId}: resource {ResourceId} is missing or inactive",
+                    booking.UserId, booking.ResourceId);
+                return (BookingResult.NotFound, null);
+            }
+
+            // Serializable isolation protects the overlap check and insert.
+            await using var tx = await _db.Database.BeginTransactionAsync(IsolationLevel.Serializable);
 
             try
             {
                 if (await HasConflictAsync(booking.ResourceId, booking.Start, booking.End))
+                {
+                    _logger.LogWarning(
+                        "Double booking blocked for user {UserId} on resource {ResourceId} from {Start} to {End}",
+                        booking.UserId, booking.ResourceId, booking.Start, booking.End);
                     return (BookingResult.Conflict, null);
+                }
 
                 booking.Status = BookingStatus.Pending;
                 if (booking.CreatedAt == default) booking.CreatedAt = DateTime.UtcNow;
+
                 _db.Bookings.Add(booking);
                 await _db.SaveChangesAsync();
                 await tx.CommitAsync();
+
+                _logger.LogInformation(
+                    "Booking {BookingId} created by user {UserId} for resource {ResourceId} from {Start} to {End}",
+                    booking.BookingId, booking.UserId, booking.ResourceId, booking.Start, booking.End);
                 return (BookingResult.Ok, booking);
-            } catch (Exception ex) when (ex is DbUpdateException || ex is Microsoft.Data.SqlClient.SqlException)
+            }
+            catch (Exception ex) when (ex is DbUpdateException || ex is Microsoft.Data.SqlClient.SqlException)
             {
+                _logger.LogError(ex,
+                    "Database error while creating a booking for user {UserId} on resource {ResourceId}",
+                    booking.UserId, booking.ResourceId);
                 return (BookingResult.Conflict, null);
             }
         }
